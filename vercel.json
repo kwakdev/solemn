@@ -8,6 +8,7 @@
     { "source": "/memories", "destination": "/index.html" },
     { "source": "/about", "destination": "/index.html" },
     { "source": "/cart", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" }
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

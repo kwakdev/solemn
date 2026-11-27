@@ -35,5 +35,8 @@
     "firebase-tools": "^15.36.0",
     "globals": "^17.7.0",
     "vite": "^8.1.1"
+  },
+  "overrides": {
+    "@firebase/app": "0.16.2"
   }
 }

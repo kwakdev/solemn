@@ -100,8 +100,31 @@ size, then save. IDs are stored as text so long IDs retain every digit. Products
 with missing IDs can still be saved, but their checkout remains unavailable
 until configured. Store and variant IDs are never inferred from the example
 project. Shopify controls final prices, taxes, shipping, availability, and payment;
-keep Shopify prices and inventory aligned with the catalog. This permalink
-integration does not synchronize orders or decrement Firestore stock.
+keep Shopify prices aligned with the catalog. This permalink integration does
+not synchronize orders or decrement Firestore stock; use live Shopify stock below.
+
+## Live Shopify stock
+
+When `VITE_SHOPIFY_STOREFRONT_TOKEN` is set, the storefront asks Shopify's
+Storefront API how many units of each size's variant remain, on page load and
+again right before checkout. Sizes Shopify reports as unavailable are crossed
+out, and a product with no available sizes shows **Sold out**. Stock entered in
+`/admin` is only a fallback for sizes without a variant ID, variants Shopify
+does not return, or when the Shopify request fails.
+
+1. In Shopify admin, open **Settings > Apps and sales channels > Develop apps**,
+   create an app, and under **Storefront API integration** grant
+   `unauthenticated_read_product_inventory` and
+   `unauthenticated_read_product_listings`. Install the app and copy the
+   **Storefront API access token**. (The Headless sales channel's public token
+   also works.) This token is designed for browsers; never use an Admin API token.
+2. Make the products available to that app's sales channel.
+3. Set `VITE_SHOPIFY_STOREFRONT_TOKEN` (and optionally
+   `VITE_SHOPIFY_API_VERSION`, default `2026-07`) locally and in hosting, then
+   rebuild/redeploy.
+
+Variants that do not track inventory or allow overselling are shown as
+available. Shopify still enforces final availability at checkout.
 
 ## Sale pricing
 
