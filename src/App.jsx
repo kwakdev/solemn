@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import {
+  Navigate,
   NavLink,
   Route,
   Routes,
@@ -16,11 +17,12 @@ import AdminPage, {
   AdminSetupPage,
 } from "./AdminPage";
 import ProductGallery from "./ProductGallery";
-import { ContactPage, PoliciesPage, ShippingInformation } from "./StoreInformation";
+import { PoliciesPage, ShippingInformation, instagramHandle } from "./StoreInformation";
 import {
   isFirebaseConfigured,
   loadFirebaseProducts,
 } from "./lib/firebase";
+import { withShopifyInventory } from "./lib/shopify-inventory";
 import {
   buildShopifyCheckoutUrl,
   cartItemKey,
@@ -31,6 +33,16 @@ import {
 
 const CART_STORAGE_KEY = "solemn-cart";
 const SHOPIFY_STORE_URL = import.meta.env.VITE_SHOPIFY_STORE_URL;
+const SHOPIFY_INVENTORY = {
+  storeUrl: SHOPIFY_STORE_URL,
+  token: import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN?.trim(),
+  apiVersion: import.meta.env.VITE_SHOPIFY_API_VERSION?.trim() || undefined,
+};
+
+// Catalog from Firebase with each size's stock replaced by Shopify's live count.
+async function loadStorefrontProducts() {
+  return withShopifyInventory(await loadFirebaseProducts(), SHOPIFY_INVENTORY);
+}
 
 function normalizeCatalogProduct(product) {
   const sizes = (product.sizes ?? []).map((size) => ({
@@ -361,7 +373,7 @@ function Navigation({
           onClick={() => {
             setIsMenuOpen(false);
           }}
-          className={`mb-10 whitespace-nowrap text-4xl leading-none text-[#0F4C81] no-underline transition-all duration-500 sm:hidden ${
+          className={`wordmark mb-10 whitespace-nowrap text-4xl leading-none text-[#0F4C81] no-underline transition-all duration-500 sm:hidden ${
             isMenuOpen
               ? "translate-y-0 opacity-100"
               : "translate-y-4 opacity-0"
@@ -408,14 +420,6 @@ function Navigation({
           </NavLink>
 
           <NavLink
-            to="/contact"
-            onClick={() => setIsMenuOpen(false)}
-            className={linkClasses}
-          >
-            Contact
-          </NavLink>
-
-          <NavLink
             to="/about"
             onClick={() => {
               setIsMenuOpen(false);
@@ -459,7 +463,7 @@ function Header({
 
       <NavLink
         to="/"
-        className={`fixed left-1/2 top-7 z-[200] -translate-x-1/2 whitespace-nowrap text-xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 sm:top-[5vh] sm:text-6xl sm:opacity-100 ${
+        className={`wordmark fixed left-1/2 top-7 z-[200] -translate-x-1/2 whitespace-nowrap text-xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 sm:top-[5vh] sm:text-6xl sm:opacity-100 ${
           isMenuOpen
             ? "opacity-0"
             : "opacity-100"
@@ -1465,7 +1469,7 @@ function ProductPageDetails({
 
           {checkoutUnavailable && (
             <p className="mt-3 text-sm leading-6" role="status">
-              This size is not available for online checkout yet. Please contact the store.
+              This size is not available for online checkout yet. Please message us on Instagram @{instagramHandle}.
             </p>
           )}
 
@@ -1544,7 +1548,7 @@ function CartPage({
     setIsCheckingOut(true);
     setCheckoutStatus("Checking current prices and availability…");
     try {
-      const latestProducts = await loadFirebaseProducts();
+      const latestProducts = await loadStorefrontProducts();
       if (!mounted.current) return;
       if (!Array.isArray(latestProducts)) throw new Error("Catalog unavailable");
       const latest = buildShopifyCheckoutUrl({
@@ -1865,7 +1869,7 @@ export default function App() {
 
       try {
         const nextProducts =
-          await loadFirebaseProducts();
+          await loadStorefrontProducts();
 
         if (
           !cancelled &&
@@ -2036,7 +2040,7 @@ export default function App() {
         />
 
         <Route path="/policies" element={<PoliciesPage />} />
-        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/contact" element={<Navigate to="/policies" replace />} />
 
         <Route
           path="/products/:productSlug"

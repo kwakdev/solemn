@@ -33,6 +33,8 @@ const emptyProduct = {
   images: [],
 };
 
+const liveShopifyStock = Boolean(import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN?.trim());
+
 const placementLabels = {
   new_arrivals: "New Arrivals",
   collection: "Collection",
@@ -66,6 +68,25 @@ function productToDraft(product) {
 
 function errorMessage(error, fallback) {
   return error instanceof Error ? error.message : fallback;
+}
+
+const signInErrors = {
+  "auth/invalid-credential": "That email and password don't match an admin account. Check both and try again.",
+  "auth/invalid-login-credentials": "That email and password don't match an admin account. Check both and try again.",
+  "auth/wrong-password": "That email and password don't match an admin account. Check both and try again.",
+  "auth/user-not-found": "That email and password don't match an admin account. Check both and try again.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/user-disabled": "This admin account has been disabled in Firebase.",
+  "auth/too-many-requests": "Too many attempts. Wait a few minutes, then try again.",
+  "auth/network-request-failed": "Couldn't reach the sign-in service. Check your connection and try again.",
+  "auth/operation-not-allowed": "Email/password sign-in is turned off for this Firebase project.",
+  "auth/unauthorized-domain": "This website's domain isn't authorized for sign-in. Add it under Firebase Authentication > Settings > Authorized domains.",
+  "auth/invalid-api-key": "The site's Firebase configuration is invalid. Check the hosting environment variables.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "The site's Firebase configuration is invalid. Check the hosting environment variables.",
+};
+
+function signInErrorMessage(error) {
+  return signInErrors[error?.code] ?? errorMessage(error, "Unable to sign in.");
 }
 
 function priceTextToCents(value) {
@@ -507,8 +528,9 @@ function AdminDashboard({ user, onSignOut }) {
               checkout stays unavailable for sizes without an ID.
             </p>
             <p className="mt-2 text-sm leading-6 opacity-65">
-              Keep prices and inventory in sync with Shopify. Shopify determines
-              the final checkout price and availability.
+              {liveShopifyStock
+                ? "Stock syncs automatically from Shopify for sizes with a variant ID. The stock entered here is only used if Shopify can't report it. Keep prices in sync with Shopify."
+                : "Keep prices and inventory in sync with Shopify. Shopify determines the final checkout price and availability."}
             </p>
 
             <div className="mt-4 space-y-3">
@@ -751,7 +773,7 @@ function AdminLogin() {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       setStatus("Signed in.");
     } catch (error) {
-      setStatus(errorMessage(error, "Unable to sign in."));
+      setStatus(signInErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
@@ -763,7 +785,7 @@ function AdminLogin() {
         onSubmit={submit}
         className="w-full max-w-sm border border-[#0F4C81]/20 bg-white p-7 sm:p-10"
       >
-        <p className="text-center text-3xl">solemn memory.</p>
+        <p className="wordmark text-center text-3xl">solemn memory.</p>
         <h1 className="mt-10 text-center text-2xl">Admin sign in</h1>
 
         <label className="mt-8 block">

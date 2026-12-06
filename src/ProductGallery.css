@@ -60,7 +60,7 @@
   border: 1px solid transparent;
   border-radius: 0;
   background: #fff;
-  font: 14px/1.4 "Smooth Papyrus", "Segoe Print", cursive;
+  font: 14px/1.4 var(--font-text);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -75,7 +75,7 @@
 
 .product-gallery-counter,
 .product-viewer-navigation p {
-  font: 12px/1.6 "Smooth Papyrus", "Segoe Print", cursive;
+  font: 12px/1.6 var(--font-text);
   color: #0f4c81;
 }
 
