@@ -37,6 +37,7 @@
     "vite": "^8.1.1"
   },
   "overrides": {
-    "@firebase/app": "0.16.2"
+    "@firebase/app": "0.16.2",
+    "@firebase/app-compat": "0.5.18"
   }
 }
