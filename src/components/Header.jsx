@@ -84,7 +84,7 @@ function Navigation({
           onClick={() => {
             setIsMenuOpen(false);
           }}
-          className={`wordmark mb-10 whitespace-nowrap text-4xl leading-none text-[#0F4C81] no-underline transition-all duration-500 sm:hidden ${
+          className={`mb-10 whitespace-nowrap text-4xl leading-none text-[#0F4C81] no-underline transition-all duration-500 sm:hidden ${
             isMenuOpen
               ? "translate-y-0 opacity-100"
               : "translate-y-4 opacity-0"
@@ -174,7 +174,7 @@ export default function Header({
 
       <NavLink
         to="/"
-        className={`wordmark fixed left-1/2 top-7 z-[200] -translate-x-1/2 whitespace-nowrap text-xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 sm:top-[5vh] sm:text-6xl sm:opacity-100 ${
+        className={`fixed left-1/2 top-7 z-[200] -translate-x-1/2 whitespace-nowrap text-xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 sm:top-[5vh] sm:text-6xl sm:opacity-100 ${
           isMenuOpen
             ? "opacity-0"
             : "opacity-100"
