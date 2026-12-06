@@ -2,13 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { buildShopifyCheckoutUrl } from "../lib/checkout";
 import { SHOPIFY_STORE_URL, loadStorefrontProducts } from "../lib/catalog";
-
-function formatMoney(value) {
-  return new Intl.NumberFormat("en-CA", {
-    style: "currency",
-    currency: "CAD",
-  }).format(value);
-}
+import { formatMoney } from "../lib/money";
 
 export default function CartPage({
   cartItems,

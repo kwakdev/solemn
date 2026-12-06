@@ -1,3 +1,5 @@
+import { formatCents } from "./money.js";
+
 export function validateProductPricing(priceCents, salePriceCents) {
   if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > 2147483647) {
     throw new Error("Enter a regular price from $0 to $21,474,836.47, with up to two decimal places.");
@@ -30,11 +32,11 @@ export function databaseRowToProduct(row) {
     id: row.id,
     slug: row.slug,
     name: row.name,
-    price: `$${(sellingPriceCents / 100).toFixed(2)}`,
+    price: formatCents(sellingPriceCents),
     priceValue: sellingPriceCents / 100,
     priceCents,
     salePriceCents,
-    regularPrice: `$${(priceCents / 100).toFixed(2)}`,
+    regularPrice: formatCents(priceCents),
     regularPriceValue: priceCents / 100,
     placement: row.placement,
     description: Array.isArray(row.description) ? row.description.filter((line) => typeof line === "string") : [],
