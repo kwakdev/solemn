@@ -47,46 +47,12 @@ Admin SDK credentials, and other private credentials must never be placed in a
 access: the deployed Firestore and Storage rules require the admin claim. The app
 does not expose account registration or claim assignment.
 
-## Moving the existing catalog
+## Catalog data
 
-The application no longer reads Supabase. Before production cutover:
-
-1. Export `public.products` from Supabase as a JSON array, preserving `id`,
-   `slug`, prices, descriptions, sizes/stock, images, placement, and timestamps.
-   Resume the old project temporarily if necessary to retrieve your data.
-2. Re-upload existing Supabase photos through Firebase Storage, copy the new
-   download URLs into the export, or re-upload them from `/admin` after creating
-   the products without those old photos. Local `/products/...` assets can stay
-   unchanged. The importer rejects Supabase-hosted photo URLs so a paused old
-   project cannot silently break the migrated catalog. It never downloads photos.
-3. Validate the export locally; this dry run does not need credentials or write
-   to Firebase:
-
-   ```sh
-   node scripts/migrate-products-to-firebase.mjs --input path/to/products.json
-   ```
-
-4. With Application Default Credentials available, run the reviewed import:
-
-   ```sh
-   node scripts/migrate-products-to-firebase.mjs --input path/to/products.json --project-id YOUR_PROJECT_ID --write
-   ```
-
-   Each file imports atomically, creates both product and unique-slug documents,
-   and refuses to overwrite an existing product or slug. Limit each file to 250
-   products. Existing product IDs are retained, preserving saved cart references.
-   Keep the source export as a backup; this script never changes Supabase.
-5. Re-create admin accounts in Firebase and grant their claims as above. Supabase
-   sessions and passwords are not migrated by this script. Existing users must
-   use their new Firebase credentials.
-6. Verify catalog reads, admin sign-in, product create/edit/delete, image upload,
-   and checkout against the configured project before retiring Supabase. Remove
-   the old `VITE_SUPABASE_*` environment variables from local and hosted settings.
-
-The `supabase/` SQL files are historical migration references and are not used at
-runtime. Product documents retain the old snake_case field names; every size
-can additionally store a `shopifyVariantId` string. Unique slugs are reserved in
-`productSlugs/{slug}`. Do not import products directly without those reservations.
+Product documents keep snake_case field names; every size can additionally
+store a `shopifyVariantId` string. Unique slugs are reserved in
+`productSlugs/{slug}`, so create and edit products through `/admin` rather than
+writing documents directly.
 
 ## Checkout product IDs
 
