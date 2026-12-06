@@ -14,7 +14,7 @@ import {
   uploadFirebaseProductImage,
   verifyAdmin,
   validateProductPricing,
-} from "./lib/firebase";
+} from "./lib/firebase-admin-client";
 
 const emptyProduct = {
   id: "",

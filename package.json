@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prepare-sites-build.mjs",
+    "build": "vite build",
     "lint": "eslint .",
     "test": "node --test src/lib/*.test.mjs tests/*.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-solemn-rules \"node --test tests/firebase-rules.test.mjs\"",

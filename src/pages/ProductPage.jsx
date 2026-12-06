@@ -1,0 +1,334 @@
+import { useEffect, useState } from "react";
+import { NavLink, useParams } from "react-router-dom";
+import ProductGallery from "../ProductGallery";
+import { ShippingInformation, instagramHandle } from "../StoreInformation";
+import ProductPrice from "../components/ProductPrice";
+import { isShopifyVariantId } from "../lib/checkout";
+
+export default function ProductPage({
+  addToCart,
+  loading = false,
+  products,
+}) {
+  const { productSlug } =
+    useParams();
+
+  return (
+    <ProductPageDetails
+      key={productSlug}
+      productSlug={productSlug}
+      addToCart={addToCart}
+      loading={loading}
+      products={products}
+    />
+  );
+}
+
+function ProductPageDetails({
+  addToCart,
+  loading,
+  products,
+  productSlug,
+}) {
+  const product = products.find(
+    (item) =>
+      item.slug === productSlug,
+  );
+
+  const [
+    selectedSize,
+    setSelectedSize,
+  ] = useState("");
+
+  const [quantity, setQuantity] =
+    useState(1);
+
+  const [
+    addedMessage,
+    setAddedMessage,
+  ] = useState("");
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "auto",
+    });
+  }, [productSlug]);
+
+  if (!product && loading) {
+    return (
+      <section className="flex min-h-screen items-center justify-center bg-white px-6 text-center">
+        <p className="text-xl" role="status">
+          Loading…
+        </p>
+      </section>
+    );
+  }
+
+  if (!product) {
+    return (
+      <section className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center">
+        <h1 className="text-4xl">
+          Product not found
+        </h1>
+
+        <NavLink
+          to="/shop"
+          className="mt-8 text-xl text-[#0F4C81] underline underline-offset-4"
+        >
+          Return to shop
+        </NavLink>
+      </section>
+    );
+  }
+
+  const availableSizes =
+    product.sizes.filter(
+      (size) => size.available,
+    );
+
+  const selectedSizeDetails =
+    product.sizes.find(
+      (size) =>
+        size.label === selectedSize,
+    );
+
+  const selectedStock =
+    selectedSizeDetails?.stock ?? 0;
+
+  const checkoutUnavailable = selectedSize !== "" &&
+    !isShopifyVariantId(selectedSizeDetails?.shopifyVariantId);
+  const cannotPurchase =
+    product.soldOut ||
+    availableSizes.length === 0 ||
+    selectedStock === 0 ||
+    checkoutUnavailable ||
+    quantity > selectedStock ||
+    selectedSize === "";
+
+  function decreaseQuantity() {
+    setQuantity(
+      (currentQuantity) =>
+        Math.max(
+          1,
+          currentQuantity - 1,
+        ),
+    );
+  }
+
+  function increaseQuantity() {
+    setQuantity(
+      (currentQuantity) =>
+        Math.min(
+          Math.max(1, selectedStock),
+          currentQuantity + 1,
+        ),
+    );
+  }
+
+  function handleAddToCart() {
+    if (cannotPurchase) {
+      return;
+    }
+
+    const error = addToCart(
+      product,
+      selectedSize,
+      quantity,
+    );
+
+    if (error) {
+      setAddedMessage(error);
+      return;
+    }
+
+    setAddedMessage(
+      `${quantity} × ${product.name}, size ${selectedSize}, added to cart.`,
+    );
+  }
+
+  return (
+    <section className="min-h-screen bg-white px-4 pb-20 pt-36 sm:px-[5vw] sm:pb-24 sm:pt-40 lg:pl-[18vw] lg:pt-56">
+      <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)] lg:gap-16">
+        <ProductGallery
+          key={product.images.join("|")}
+          images={product.images}
+          name={product.name}
+        />
+
+        <aside className="lg:sticky lg:top-56 lg:self-start">
+          <NavLink
+            to="/shop"
+            className="mb-8 inline-block text-sm text-[#0F4C81]/50 no-underline transition-opacity hover:opacity-50"
+          >
+            ← Back to shop
+          </NavLink>
+
+          <h1 className="text-2xl leading-relaxed sm:text-3xl">
+            {product.name}
+          </h1>
+
+          <ProductPrice product={product} className="mt-3 text-xl" />
+
+          <div className="mt-10">
+            <p className="mb-4 text-lg">
+              Size
+            </p>
+
+            <div className="grid grid-cols-4 gap-3">
+              {product.sizes.map(
+                (size) => {
+                  const isSelected =
+                    selectedSize ===
+                    size.label;
+
+                  return (
+                    <button
+                      key={size.label}
+                      type="button"
+                      disabled={
+                        !size.available
+                      }
+                      onClick={() => {
+                        setSelectedSize(
+                          size.label,
+                        );
+                        setQuantity(1);
+
+                        setAddedMessage(
+                          "",
+                        );
+                      }}
+                      className={`relative border px-4 py-3 text-lg transition ${
+                        !size.available
+                          ? "cursor-not-allowed border-black/20 text-[#0F4C81]/25 line-through"
+                          : isSelected
+                            ? "border-black bg-black text-white"
+                            : "border-black bg-white text-[#0F4C81] hover:bg-black hover:text-white"
+                      }`}
+                    >
+                      {size.label}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+
+            {selectedSize &&
+              selectedStock > 0 &&
+              selectedStock <= 3 && (
+                <p className="mt-4 text-sm uppercase tracking-[0.14em]">
+                  Only {selectedStock} left
+                  in size {selectedSize}
+                </p>
+              )}
+          </div>
+
+          <div className="mt-8">
+            <p className="mb-4 text-lg">
+              Quantity
+            </p>
+
+            <div className="flex w-fit items-center border border-black">
+              <button
+                type="button"
+                onClick={
+                  decreaseQuantity
+                }
+                aria-label="Decrease quantity"
+                className="flex h-12 w-12 items-center justify-center text-xl transition hover:bg-black hover:text-white"
+              >
+                −
+              </button>
+
+              <span className="flex h-12 min-w-12 items-center justify-center border-x border-black px-4 text-lg">
+                {quantity}
+              </span>
+
+              <button
+                type="button"
+                onClick={
+                  increaseQuantity
+                }
+                disabled={
+                  selectedSize === "" ||
+                  quantity >=
+                    selectedStock
+                }
+                aria-label="Increase quantity"
+                className="flex h-12 w-12 items-center justify-center text-xl transition hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-white disabled:hover:text-[#0F4C81]"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={cannotPurchase}
+            onClick={handleAddToCart}
+            className={`mt-8 w-full border border-black px-6 py-4 text-lg transition ${
+              cannotPurchase
+                ? "cursor-not-allowed bg-neutral-200 text-[#0F4C81]/40"
+                : "bg-black text-white hover:bg-white hover:text-[#0F4C81]"
+            }`}
+          >
+            {product.soldOut ||
+            availableSizes.length ===
+              0
+              ? "Sold out"
+              : selectedSize === ""
+                ? "Select a size"
+                : checkoutUnavailable
+                  ? "Checkout unavailable"
+                : "Add to cart"}
+          </button>
+
+          {checkoutUnavailable && (
+            <p className="mt-3 text-sm leading-6" role="status">
+              This size is not available for online checkout yet. Please message us on Instagram @{instagramHandle}.
+            </p>
+          )}
+
+          {addedMessage && (
+            <div className="mt-5">
+              <p className="text-sm leading-6">
+                {addedMessage}
+              </p>
+
+              <NavLink
+                to="/cart"
+                className="mt-3 inline-block text-sm text-[#0F4C81] underline underline-offset-4"
+              >
+                View cart
+              </NavLink>
+            </div>
+          )}
+
+          <div className="mt-12 border-t border-[#0F4C81]/40">
+            <details className="product-information border-b border-[#0F4C81]/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg">
+                Product Description
+                <span className="product-information-toggle" aria-hidden="true" />
+              </summary>
+              <div className="space-y-4 pb-6 text-sm leading-7 sm:text-base">
+                {product.description.map((detail, index) => (
+                  <p key={`${index}-${detail}`}>{detail}</p>
+                ))}
+              </div>
+            </details>
+            <details className="product-information border-b border-[#0F4C81]/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg">
+                Shipping
+                <span className="product-information-toggle" aria-hidden="true" />
+              </summary>
+              <div className="pb-6 text-sm leading-7 sm:text-base">
+                <ShippingInformation />
+              </div>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
