@@ -1,9 +1,11 @@
 import { NavLink } from "react-router-dom";
 import ProductPrice from "../components/ProductPrice";
 
-export default function ShopPage({ loading = false, products }) {
+export default function ShopPage({ loading = false, products, title }) {
   return (
     <section className="min-h-screen bg-white px-4 pb-24 pt-24 sm:px-[6vw] sm:pb-32 sm:pt-[calc(3vh+7rem)]">
+      <h1 className="sr-only">{title}</h1>
+
       <div className="mx-auto max-w-2xl space-y-20 sm:space-y-28">
         {products.length === 0 && (
           <p className="py-40 text-center text-xl" role="status">
@@ -20,7 +22,7 @@ export default function ShopPage({ loading = false, products }) {
               <div className="mx-auto flex aspect-[4/5] max-h-[620px] w-full items-center justify-center overflow-hidden bg-white">
                 <img
                   src={product.image}
-                  alt={product.name}
+                  alt=""
                   className="h-full w-full object-contain"
                 />
               </div>

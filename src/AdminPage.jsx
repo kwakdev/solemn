@@ -335,11 +335,11 @@ function AdminDashboard({ user, onSignOut }) {
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-8 sm:pt-36">
       <div className="flex flex-col gap-6 border-b border-[#0F4C81]/20 pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.25em] opacity-55">
+          <p className="text-sm uppercase tracking-[0.25em] opacity-80">
             Solemn Memory
           </p>
           <h1 className="mt-2 text-4xl sm:text-5xl">Product Admin</h1>
-          <p className="mt-3 text-sm opacity-60">
+          <p className="mt-3 text-sm opacity-80">
             Signed in as {user.email}
           </p>
         </div>
@@ -392,7 +392,7 @@ function AdminDashboard({ user, onSignOut }) {
                     slug: current.id ? current.slug : slugify(name),
                   }));
                 }}
-                className="w-full border border-[#0F4C81]/35 bg-white px-4 py-3 outline-none focus:border-[#0F4C81]"
+                className="w-full border border-[#0F4C81]/70 bg-white px-4 py-3 focus:border-[#0F4C81]"
               />
             </label>
 
@@ -404,7 +404,7 @@ function AdminDashboard({ user, onSignOut }) {
                 onChange={(event) =>
                   updateDraft("slug", slugify(event.target.value))
                 }
-                className="w-full border border-[#0F4C81]/35 bg-white px-4 py-3 outline-none focus:border-[#0F4C81]"
+                className="w-full border border-[#0F4C81]/70 bg-white px-4 py-3 focus:border-[#0F4C81]"
               />
             </label>
 
@@ -418,7 +418,7 @@ function AdminDashboard({ user, onSignOut }) {
                 step="0.01"
                 value={priceText}
                 onChange={(event) => setPriceText(event.target.value)}
-                className="w-full border border-[#0F4C81]/35 bg-white px-4 py-3 outline-none focus:border-[#0F4C81]"
+                className="w-full border border-[#0F4C81]/70 bg-white px-4 py-3 focus:border-[#0F4C81]"
               />
             </label>
 
@@ -429,7 +429,7 @@ function AdminDashboard({ user, onSignOut }) {
                 onChange={(event) =>
                   updateDraft("placement", event.target.value)
                 }
-                className="w-full border border-[#0F4C81]/35 bg-white px-4 py-3 outline-none focus:border-[#0F4C81]"
+                className="w-full border border-[#0F4C81]/70 bg-white px-4 py-3 focus:border-[#0F4C81]"
               >
                 {Object.entries(placementLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -468,10 +468,10 @@ function AdminDashboard({ user, onSignOut }) {
                     value={salePriceText}
                     onChange={(event) => setSalePriceText(event.target.value)}
                     aria-describedby="sale-price-help"
-                    className="w-full border border-[#0F4C81]/35 bg-white px-4 py-3 outline-none focus:border-[#0F4C81]"
+                    className="w-full border border-[#0F4C81]/70 bg-white px-4 py-3 focus:border-[#0F4C81]"
                   />
                 </label>
-                <p id="sale-price-help" className="mt-2 text-sm opacity-60">
+                <p id="sale-price-help" className="mt-2 text-sm opacity-80">
                   Must be lower than the regular price. The storefront will show
                   the original price crossed out beside the sale price.
                 </p>
@@ -487,7 +487,7 @@ function AdminDashboard({ user, onSignOut }) {
                 </button>
               </div>
             )}
-            <p className="mt-3 text-xs opacity-60">
+            <p className="mt-3 text-xs opacity-80">
               Save the product to apply pricing changes.
             </p>
           </fieldset>
@@ -500,7 +500,7 @@ function AdminDashboard({ user, onSignOut }) {
               rows="6"
               value={descriptionText}
               onChange={(event) => setDescriptionText(event.target.value)}
-              className="w-full resize-y border border-[#0F4C81]/35 bg-white px-4 py-3 leading-7 outline-none focus:border-[#0F4C81]"
+              className="w-full resize-y border border-[#0F4C81]/70 bg-white px-4 py-3 leading-7 focus:border-[#0F4C81]"
             />
           </label>
 
@@ -508,7 +508,7 @@ function AdminDashboard({ user, onSignOut }) {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <legend className="text-xl">Sizes, stock & checkout</legend>
-                <p className="mt-1 text-sm opacity-55">
+                <p className="mt-1 text-sm opacity-80">
                   Total stock: {totalStock}
                 </p>
               </div>
@@ -521,13 +521,13 @@ function AdminDashboard({ user, onSignOut }) {
               </button>
             </div>
 
-            <p id="shopify-variant-help" className="mt-3 text-sm leading-6 opacity-65">
+            <p id="shopify-variant-help" className="mt-3 text-sm leading-6 opacity-80">
               Enter the Shopify variant ID for each size to connect checkout.
               Use the numeric ID from that variant's Shopify admin URL, not the
               parent product ID. You can save without IDs and add them later;
               checkout stays unavailable for sizes without an ID.
             </p>
-            <p className="mt-2 text-sm leading-6 opacity-65">
+            <p className="mt-2 text-sm leading-6 opacity-80">
               {liveShopifyStock
                 ? "Stock syncs automatically from Shopify for sizes with a variant ID. The stock entered here is only used if Shopify can't report it. Keep prices in sync with Shopify."
                 : "Keep prices and inventory in sync with Shopify. Shopify determines the final checkout price and availability."}
@@ -546,7 +546,7 @@ function AdminDashboard({ user, onSignOut }) {
                     onChange={(event) =>
                       updateSize(index, "label", event.target.value)
                     }
-                    className="min-w-0 border border-[#0F4C81]/35 px-4 py-3 outline-none focus:border-[#0F4C81]"
+                    className="min-w-0 border border-[#0F4C81]/70 px-4 py-3 focus:border-[#0F4C81]"
                   />
                   <input
                     aria-label={`Stock for size ${size.label || index + 1}`}
@@ -557,7 +557,7 @@ function AdminDashboard({ user, onSignOut }) {
                     onChange={(event) =>
                       updateSize(index, "stock", event.target.value)
                     }
-                    className="min-w-0 border border-[#0F4C81]/35 px-4 py-3 outline-none focus:border-[#0F4C81]"
+                    className="min-w-0 border border-[#0F4C81]/70 px-4 py-3 focus:border-[#0F4C81]"
                   />
                   <button
                     type="button"
@@ -581,7 +581,7 @@ function AdminDashboard({ user, onSignOut }) {
                         updateSize(index, "shopifyVariantId", event.target.value.trim())
                       }
                       aria-describedby="shopify-variant-help"
-                      className="w-full min-w-0 border border-[#0F4C81]/35 px-4 py-3 outline-none focus:border-[#0F4C81]"
+                      className="w-full min-w-0 border border-[#0F4C81]/70 px-4 py-3 focus:border-[#0F4C81]"
                     />
                   </label>
                 </div>
@@ -591,12 +591,12 @@ function AdminDashboard({ user, onSignOut }) {
 
           <fieldset>
             <legend className="text-xl">Product photos</legend>
-            <p className="mt-1 text-sm opacity-55">
+            <p className="mt-1 text-sm opacity-80">
               Upload up to 10 JPG, PNG, GIF, or WebP images. The first photo is
               used as the main image.
             </p>
 
-            <label className="mt-4 flex cursor-pointer items-center justify-center border border-dashed border-[#0F4C81]/50 px-5 py-8 text-center transition hover:bg-[#0F4C81]/5">
+            <label className="mt-4 flex cursor-pointer items-center justify-center border border-dashed border-[#0F4C81]/70 px-5 py-8 text-center transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0F4C81] hover:bg-[#0F4C81]/5">
               <span>{isUploading ? "Uploading…" : "Choose product photos"}</span>
               <input
                 type="file"
@@ -669,7 +669,7 @@ function AdminDashboard({ user, onSignOut }) {
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl">Catalog</h2>
-              <p className="mt-1 text-sm opacity-55">
+              <p className="mt-1 text-sm opacity-80">
                 {products.length} product{products.length === 1 ? "" : "s"}
               </p>
             </div>
@@ -704,12 +704,12 @@ function AdminDashboard({ user, onSignOut }) {
                     <p className="truncate">{product.name}</p>
                     <p className="mt-1 flex flex-wrap gap-2 text-sm">
                       {product.salePriceCents != null && (
-                        <del className="opacity-50">{product.regularPrice}</del>
+                        <del className="opacity-80">{product.regularPrice}</del>
                       )}
                       <span>{product.price}</span>
                       {product.salePriceCents != null && <span>On sale</span>}
                     </p>
-                    <p className="mt-1 text-xs opacity-55">
+                    <p className="mt-1 text-xs opacity-80">
                       {placementLabels[product.placement]} · {product.stock} in
                       stock
                     </p>
@@ -738,7 +738,7 @@ export function AdminSetupPage() {
   return (
     <section className="flex min-h-screen items-center justify-center px-6 py-32 text-center">
       <div className="max-w-xl">
-        <p className="text-sm uppercase tracking-[0.25em] opacity-55">
+        <p className="text-sm uppercase tracking-[0.25em] opacity-80">
           Solemn Memory
         </p>
         <h1 className="mt-4 text-4xl">Admin setup required</h1>
@@ -747,7 +747,7 @@ export function AdminSetupPage() {
           then finish the Firebase setup in the project README to activate the
           product manager.
         </p>
-        <p className="mt-4 text-sm opacity-60">
+        <p className="mt-4 text-sm opacity-80">
           Set VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN,
           VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_STORAGE_BUCKET, and
           VITE_FIREBASE_APP_ID, then rebuild the site.
@@ -785,7 +785,7 @@ function AdminLogin() {
         onSubmit={submit}
         className="w-full max-w-sm border border-[#0F4C81]/20 bg-white p-7 sm:p-10"
       >
-        <p className="wordmark text-center text-3xl">solemn memory.</p>
+        <p className="text-center text-3xl">solemn memory.</p>
         <h1 className="mt-10 text-center text-2xl">Admin sign in</h1>
 
         <label className="mt-8 block">
@@ -796,7 +796,7 @@ function AdminLogin() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full border border-[#0F4C81]/35 px-4 py-3 outline-none focus:border-[#0F4C81]"
+            className="w-full border border-[#0F4C81]/70 px-4 py-3 focus:border-[#0F4C81]"
           />
         </label>
 
@@ -810,7 +810,7 @@ function AdminLogin() {
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full border border-[#0F4C81]/35 px-4 py-3 pr-20 outline-none focus:border-[#0F4C81]"
+              className="w-full border border-[#0F4C81]/70 px-4 py-3 pr-20 focus:border-[#0F4C81]"
               style={{ fontFamily: "Arial, sans-serif" }}
             />
             <button
@@ -833,7 +833,7 @@ function AdminLogin() {
           {submitting ? "Please wait…" : "Sign in"}
         </button>
 
-        {status && <p className="mt-5 text-center text-sm leading-6">{status}</p>}
+        {status && <p role="alert" className="mt-5 text-center text-sm leading-6">{status}</p>}
       </form>
     </div>
   );
@@ -910,7 +910,7 @@ export default function AdminPage() {
       <div className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-6 text-center">
         <h1 className="text-3xl">Admin access unavailable</h1>
         <p className="mt-5 text-lg leading-8">{authState.error}</p>
-        <p className="mt-3 text-sm opacity-60">
+        <p className="mt-3 text-sm opacity-80">
           Ask the store owner to grant this Firebase account admin access, then
           sign out and sign in again.
         </p>

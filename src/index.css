@@ -1,13 +1,5 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Smooth Papyrus";
-  src: url("/font/Smooth_Papyrus_Demo.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Numbers use Times New Roman; everything else falls through to IM Fell. */
 @font-face {
   font-family: "Solemn Numerals";
@@ -17,13 +9,45 @@
 
 :root {
   --font-text: "Solemn Numerals", "IM Fell Great Primer", "Times New Roman", serif;
-  --font-wordmark: "Smooth Papyrus", "Segoe Print", cursive;
 }
 
 html,
 body,
 #root {
   min-height: 100%;
+}
+
+/* Keep elements reached by keyboard or in-page links clear of the fixed white header band. */
+html {
+  scroll-padding-top: 6rem;
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: calc(3vh + 7rem);
+  }
+}
+
+/* One visible keyboard focus ring for every control (WCAG 2.4.7). */
+:where(a, button, input, select, textarea, summary, video, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid #0f4c81;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 300;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  color: #0f4c81;
+  border: 2px solid #0f4c81;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 body {
@@ -40,10 +64,6 @@ input,
 select,
 textarea {
   font-family: var(--font-text);
-}
-
-.wordmark {
-  font-family: var(--font-wordmark);
 }
 
 a {

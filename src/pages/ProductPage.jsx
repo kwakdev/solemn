@@ -55,6 +55,13 @@ function ProductPageDetails({
     });
   }, [productSlug]);
 
+  const productName = product?.name;
+  useEffect(() => {
+    document.title = productName
+      ? `${productName} | Solemn Memory`
+      : loading ? "Solemn Memory" : "Product not found | Solemn Memory";
+  }, [productName, loading]);
+
   if (!product && loading) {
     return (
       <section className="flex min-h-screen items-center justify-center bg-white px-6 text-center">
@@ -159,7 +166,7 @@ function ProductPageDetails({
         <aside className="lg:sticky lg:top-[calc(3vh+7rem)] lg:self-start">
           <NavLink
             to="/shop"
-            className="mb-8 inline-block text-sm text-[#0F4C81]/50 no-underline transition-opacity hover:opacity-50"
+            className="mb-8 inline-block text-sm text-[#0F4C81]/80 no-underline transition-opacity hover:opacity-50"
           >
             ← Back to shop
           </NavLink>
@@ -171,11 +178,11 @@ function ProductPageDetails({
           <ProductPrice product={product} className="mt-3 text-xl" />
 
           <div className="mt-10">
-            <p className="mb-4 text-lg">
+            <p id="size-label" className="mb-4 text-lg">
               Size
             </p>
 
-            <div className="grid grid-cols-4 gap-3">
+            <div role="group" aria-labelledby="size-label" className="grid grid-cols-4 gap-3">
               {product.sizes.map(
                 (size) => {
                   const isSelected =
@@ -189,6 +196,7 @@ function ProductPageDetails({
                       disabled={
                         !size.available
                       }
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setSelectedSize(
                           size.label,
@@ -208,6 +216,9 @@ function ProductPageDetails({
                       }`}
                     >
                       {size.label}
+                      {!size.available && (
+                        <span className="sr-only">, sold out</span>
+                      )}
                     </button>
                   );
                 },
@@ -225,23 +236,24 @@ function ProductPageDetails({
           </div>
 
           <div className="mt-8">
-            <p className="mb-4 text-lg">
+            <p id="quantity-label" className="mb-4 text-lg">
               Quantity
             </p>
 
-            <div className="flex w-fit items-center border border-black">
+            <div role="group" aria-labelledby="quantity-label" className="flex w-fit items-center border border-black">
               <button
                 type="button"
                 onClick={
                   decreaseQuantity
                 }
+                disabled={quantity <= 1}
                 aria-label="Decrease quantity"
-                className="flex h-12 w-12 items-center justify-center text-xl transition hover:bg-black hover:text-white"
+                className="flex h-12 w-12 items-center justify-center text-xl transition hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-white disabled:hover:text-[#0F4C81]"
               >
                 −
               </button>
 
-              <span className="flex h-12 min-w-12 items-center justify-center border-x border-black px-4 text-lg">
+              <span aria-live="polite" className="flex h-12 min-w-12 items-center justify-center border-x border-black px-4 text-lg">
                 {quantity}
               </span>
 
@@ -290,12 +302,12 @@ function ProductPageDetails({
             </p>
           )}
 
-          {addedMessage && (
-            <div className="mt-5">
-              <p className="text-sm leading-6">
-                {addedMessage}
-              </p>
+          <div role="status" className="text-sm leading-6">
+            {addedMessage && <p className="mt-5">{addedMessage}</p>}
+          </div>
 
+          {addedMessage && (
+            <div>
               <NavLink
                 to="/cart"
                 className="mt-3 inline-block text-sm text-[#0F4C81] underline underline-offset-4"

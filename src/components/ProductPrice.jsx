@@ -11,7 +11,7 @@ export default function ProductPrice({ product, className = "" }) {
       {onSale && (
         <>
           <span className="sr-only">Regular price</span>
-          <del className="text-[#0F4C81]/60">{formatPrice(product.regularPriceValue)}</del>
+          <del className="text-[#0F4C81]/80">{formatPrice(product.regularPriceValue)}</del>
           <span className="w-full text-xs uppercase tracking-[0.15em]">On sale</span>
         </>
       )}

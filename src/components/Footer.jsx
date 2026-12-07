@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-xs flex-col items-center text-center">
         <CountryPicker className="w-full text-left" />
         {isEstimate && (
-          <p className="mt-3 text-xs leading-5 text-[#0F4C81]/60">
+          <p className="mt-3 text-xs leading-5 text-[#0F4C81]/80">
             Prices in {currency} are estimates. Checkout is charged in {STORE_CURRENCY}.
           </p>
         )}
