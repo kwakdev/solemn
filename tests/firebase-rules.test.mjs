@@ -63,6 +63,16 @@ test("server rules reject invalid pricing and products without slug reservation"
   await assertFails(setDoc(doc(database, "products", "unreserved"), product("unreserved")));
 });
 
+test("server rules only accept https or same-site product image URLs", { skip: !enabled }, async () => {
+  const database = environment.authenticatedContext("admin-images", { admin: true }).firestore();
+  const good = ["https://firebasestorage.googleapis.com/v0/b/x/o/a.png", "/bags/bag_1.png"];
+  await assertSucceeds(createProduct(database, "good-images", "good-images", { images: good }));
+  const bad = ["javascript:alert(1)", "http://example.com/a.png", "data:image/png;base64,AAAA", "//evil.example/a.png", "https://a b", 42];
+  for (const [index, url] of bad.entries()) {
+    await assertFails(createProduct(database, `bad-image-${index}`, `bad-image-${index}`, { images: [...good, url] }));
+  }
+});
+
 test("photo uploads require admin identity, permitted image type and size", { skip: !enabled }, async () => {
   const admin = environment.authenticatedContext("photo-admin", { admin: true }).storage();
   const customer = environment.authenticatedContext("customer").storage();
@@ -73,6 +83,7 @@ test("photo uploads require admin identity, permitted image type and size", { sk
   await assertFails(uploadBytes(ref(admin, "product-images/someone-else/image.png"), png, { contentType: "image/png" }));
   await assertFails(uploadBytes(ref(admin, "product-images/photo-admin/image.svg"), png, { contentType: "image/svg+xml" }));
   await assertFails(uploadBytes(ref(admin, "product-images/photo-admin/large.png"), new Uint8Array(10 * 1024 * 1024 + 1), { contentType: "image/png" }));
+  await assertFails(uploadBytes(ref(admin, "product-images/photo-admin/image.html"), png, { contentType: "image/png" }));
   await assertSucceeds(uploadBytes(ref(admin, "product-images/photo-admin/image.png"), png, { contentType: "image/png" }));
   await assertSucceeds(getBytes(ref(anonymous, "product-images/photo-admin/image.png")));
 });

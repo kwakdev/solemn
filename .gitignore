@@ -26,3 +26,12 @@ public/uploads/
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: never commit real environment files or service-account keys.
+.env
+.env.*
+!.env.example
+*-firebase-adminsdk-*.json
+service-account*.json
+*.pem
+*.key

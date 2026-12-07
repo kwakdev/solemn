@@ -4,6 +4,16 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null && request.auth.token.admin == true;
     }
+    // Rules cannot loop, so check each of the (at most 10) image slots.
+    // Images must be https URLs or same-site paths: no http, data: or javascript:.
+    function okImage(images, i) {
+      return images.size() <= i
+        || (images[i] is string && images[i].size() <= 4096 && images[i].matches('^(https://[^\\s]+|/[^/\\s][^\\s]*)$'));
+    }
+    function okImages(images) {
+      return okImage(images, 0) && okImage(images, 1) && okImage(images, 2) && okImage(images, 3) && okImage(images, 4)
+        && okImage(images, 5) && okImage(images, 6) && okImage(images, 7) && okImage(images, 8) && okImage(images, 9);
+    }
     function validProduct() {
       let p = request.resource.data;
       return p.keys().hasOnly(['slug', 'name', 'price_cents', 'sale_price_cents', 'placement', 'description', 'sizes', 'images', 'created_at', 'updated_at'])
@@ -14,7 +24,7 @@ service cloud.firestore {
         && p.placement in ['new_arrivals', 'collection', 'memories']
         && p.description is list && p.description.size() <= 50
         && p.sizes is list && p.sizes.size() <= 50
-        && p.images is list && p.images.size() <= 10
+        && p.images is list && p.images.size() <= 10 && okImages(p.images)
         && p.created_at is timestamp && p.updated_at == request.time;
     }
     match /products/{productId} {

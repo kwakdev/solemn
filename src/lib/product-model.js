@@ -1,5 +1,12 @@
 import { formatCents } from "./money.js";
 
+// Product photos must be https URLs or same-site paths. Firestore rules enforce
+// the same pattern; filtering again here keeps an old or tampered row from
+// putting a data:, javascript: or plain-http URL on the page.
+export function isSafeImageUrl(url) {
+  return typeof url === "string" && url.length <= 4096 && /^(https:\/\/\S+|\/[^/\s]\S*)$/.test(url);
+}
+
 export function validateProductPricing(priceCents, salePriceCents) {
   if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > 2147483647) {
     throw new Error("Enter a regular price from $0 to $21,474,836.47, with up to two decimal places.");
@@ -23,7 +30,7 @@ function normalizeSizes(value) {
 
 export function databaseRowToProduct(row) {
   const sizes = normalizeSizes(row.sizes);
-  const images = Array.isArray(row.images) ? row.images.filter((image) => typeof image === "string" && image) : [];
+  const images = Array.isArray(row.images) ? row.images.filter(isSafeImageUrl) : [];
   const priceCents = Math.max(0, Math.round(Number(row.price_cents) || 0));
   const salePriceCents = Number.isInteger(row.sale_price_cents) && row.sale_price_cents >= 0 && row.sale_price_cents < priceCents ? row.sale_price_cents : null;
   const sellingPriceCents = salePriceCents ?? priceCents;
@@ -77,8 +84,8 @@ export function productToDatabaseRow(product) {
   if (!Array.isArray(product.description) || product.description.length > 50 || product.description.some((line) => typeof line !== "string" || line.length > 2000)) {
     throw new Error("Use up to 50 description lines, each no longer than 2,000 characters.");
   }
-  if (!Array.isArray(product.images) || product.images.length > 10 || product.images.some((url) => typeof url !== "string" || url.length > 4096 || !/^(https?:\/\/|\/(?!\/))/.test(url))) {
-    throw new Error("Use up to 10 product image URLs beginning with https://, http://, or /.");
+  if (!Array.isArray(product.images) || product.images.length > 10 || !product.images.every(isSafeImageUrl)) {
+    throw new Error("Use up to 10 product image URLs beginning with https:// or /, without spaces.");
   }
   return {
     slug, name,
