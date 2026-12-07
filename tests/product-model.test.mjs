@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { databaseRowToProduct, productToDatabaseRow } from "../src/lib/product-model.js";
+import { databaseRowToProduct, isSafeImageUrl, productToDatabaseRow } from "../src/lib/product-model.js";
 
 const product = {
   name: "T-shirt", slug: "t-shirt", priceCents: 3000, salePriceCents: 2400,
@@ -41,4 +41,15 @@ test("image URLs and product URL paths are validated before persistence", () => 
   assert.throws(() => productToDatabaseRow({ ...product, images: ["javascript:alert(1)"] }), /image URLs/);
   assert.throws(() => productToDatabaseRow({ ...product, images: ["//untrusted.example/image.png"] }), /image URLs/);
   assert.throws(() => productToDatabaseRow({ ...product, slug: "../other" }), /product URL/);
+});
+
+test("product images must be https or same-site paths", () => {
+  for (const url of ["https://firebasestorage.googleapis.com/v0/b/x/o/a.png", "/bags/bag_1.png"]) {
+    assert.equal(isSafeImageUrl(url), true, url);
+  }
+  for (const url of ["javascript:alert(1)", "http://example.com/a.png", "data:image/png;base64,AA", "//evil.example/a.png", "https://a b", "/", "", 42, null]) {
+    assert.equal(isSafeImageUrl(url), false, String(url));
+  }
+  const product = databaseRowToProduct({ id: "x", slug: "x", name: "X", price_cents: 100, sizes: [], images: ["javascript:alert(1)", "/ok.png"] });
+  assert.deepEqual(product.images, ["/ok.png"]);
 });

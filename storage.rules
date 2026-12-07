@@ -7,6 +7,7 @@ service firebase.storage {
     match /product-images/{userId}/{fileName} {
       allow read: if true;
       allow create: if isAdmin() && request.auth.uid == userId
+        && fileName.matches('^[A-Za-z0-9_-]{1,100}[.](jpg|jpeg|png|webp|gif)$')
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
       allow delete: if isAdmin();
