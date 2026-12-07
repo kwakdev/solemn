@@ -22,48 +22,123 @@ export function ShippingInformation() {
   );
 }
 
-function PolicySection({ title, children }) {
+function PolicySection({ id, title, children }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-40">
       <h2 className="mb-5 text-3xl sm:text-4xl">{title}</h2>
-      {children}
+      <div className="space-y-4">{children}</div>
     </section>
+  );
+}
+
+const policyLinks = [
+  { id: "refunds", label: "Refunds" },
+  { id: "shipping", label: "Shipping" },
+  { id: "privacy", label: "Privacy" },
+  { id: "terms", label: "Terms" },
+  { id: "contact", label: "Contact" },
+];
+
+function InstagramLink() {
+  return (
+    <a
+      href={instagramUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="underline underline-offset-4"
+    >
+      {instagramHandle}
+    </a>
   );
 }
 
 export function PoliciesPage() {
   return (
-    <section className="min-h-screen bg-white px-5 pb-24 pt-40 sm:px-[8vw] sm:pt-48 lg:pl-[22vw]">
+    <section className="min-h-screen bg-white px-5 pb-24 pt-40 sm:px-[8vw] sm:pt-48 lg:px-[22vw]">
       <div className="mx-auto max-w-2xl space-y-16 text-center text-base leading-8 sm:text-lg">
         <h1 className="sr-only">Policies</h1>
 
-        <PolicySection title="Refund policy">
+        <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {policyLinks.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              className="text-[#0F4C81] no-underline transition-opacity duration-300 hover:opacity-40"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <PolicySection id="refunds" title="Refund policy">
           <p>
             All sales are final. No refunds or exchanges. Exceptions are defects that have
             been notified personally.
           </p>
         </PolicySection>
 
-        <PolicySection title="Shipping policy">
-          <p className="mb-4">Shipping and Delivery</p>
+        <PolicySection id="shipping" title="Shipping policy">
+          <p>Shipping and Delivery</p>
           <ShippingInformation />
         </PolicySection>
 
-        <PolicySection title="Contact Us">
+        <PolicySection id="privacy" title="Privacy policy">
+          <p>
+            We only collect what we need to run the store and get your order to you.
+          </p>
+          <p>
+            Your cart is saved in your own browser so it is still there when you come back.
+            It is not sent to us until you check out.
+          </p>
+          <p>
+            Checkout and payment are handled by Shopify. When you place an order, Shopify
+            collects your name, email, shipping address and payment details on our behalf
+            to process and ship your order. We never see or store your full card details.
+            Shopify&apos;s own privacy policy also applies at checkout.
+          </p>
+          <p>
+            We use your order details only to fulfil your order and contact you about it. We
+            do not sell your personal information or share it with anyone except the
+            services needed to process payment and deliver your order.
+          </p>
+          <p>
+            To ask what information we hold about you, or to have it corrected or deleted,
+            contact us using the details below.
+          </p>
+        </PolicySection>
+
+        <PolicySection id="terms" title="Terms of service">
+          <p>
+            By using this site or placing an order, you agree to these terms and to the
+            policies on this page.
+          </p>
+          <p>
+            All prices are listed in USD. Taxes and shipping are calculated at checkout.
+            Product photos are as accurate as we can make them, but colours may look slightly
+            different on your screen.
+          </p>
+          <p>
+            Items are limited and orders are subject to availability. We may cancel an order
+            and fully refund it if an item turns out to be unavailable or a pricing error
+            occurs.
+          </p>
+          <p>
+            All designs, photos and text on this site belong to Solemn Memory and may not be
+            copied or resold without permission.
+          </p>
+          <p>
+            We may update these policies from time to time. The version on this page at the
+            time of your order applies.
+          </p>
+        </PolicySection>
+
+        <PolicySection id="contact" title="Contact Us">
           <p>
             Please feel free to contact us using the following information: We will try our
             best to respond to your question as soon as possible.
           </p>
           <p>
-            Instagram:{" "}
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-4"
-            >
-              {instagramHandle}
-            </a>
+            Instagram: <InstagramLink />
           </p>
         </PolicySection>
       </div>
