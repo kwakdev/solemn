@@ -1,10 +1,11 @@
+import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 
 function CartButton({ itemCount }) {
   return (
     <NavLink
       to="/cart"
-      aria-label={`Open cart with ${itemCount} items`}
+      aria-label={`Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
       className="fixed right-3 top-3 z-[200] no-underline sm:right-[5vw] sm:top-[3vh]"
     >
       <div className="relative">
@@ -29,6 +30,16 @@ function Navigation({
   isMenuOpen,
   setIsMenuOpen,
 }) {
+  // Escape closes the mobile menu, as keyboard users expect from an overlay.
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isMenuOpen, setIsMenuOpen]);
+
   const linkClasses =
     "py-2 text-2xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 hover:opacity-40 sm:py-0 sm:text-2xl";
 
@@ -49,7 +60,7 @@ function Navigation({
               !currentValue,
           );
         }}
-        className="fixed left-3 top-3 z-[210] flex h-14 w-14 items-center justify-center bg-transparent text-[#0F4C81] outline-none sm:hidden"
+        className="fixed left-3 top-3 z-[210] flex h-14 w-14 items-center justify-center bg-transparent text-[#0F4C81] sm:hidden"
       >
         {isMenuOpen ? (
           <span
@@ -179,7 +190,7 @@ export default function Header({
 
       <NavLink
         to="/admin"
-        className="fixed bottom-3 left-3 z-[180] text-sm leading-none text-[#0F4C81] no-underline opacity-60 transition-opacity duration-300 hover:opacity-100 sm:bottom-[4vh] sm:left-[5vw]"
+        className="fixed bottom-3 left-3 z-[180] text-sm leading-none text-[#0F4C81] no-underline opacity-80 transition-opacity duration-300 hover:opacity-100 sm:bottom-[4vh] sm:left-[5vw]"
       >
         Admin
       </NavLink>

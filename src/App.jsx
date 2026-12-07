@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
@@ -19,8 +19,22 @@ const AdminSetupPage = lazy(() =>
   import("./AdminPage").then((module) => ({ default: module.AdminSetupPage })),
 );
 
+const PAGE_TITLES = {
+  "/": "Solemn Memory",
+  "/shop": "New Arrivals | Solemn Memory",
+  "/shop-all": "Shop All | Solemn Memory",
+  "/collection": "Collection | Solemn Memory",
+  "/memories": "Memories | Solemn Memory",
+  "/about": "About | Solemn Memory",
+  "/policies": "Policies | Solemn Memory",
+  "/cart": "Your cart | Solemn Memory",
+  "/admin": "Admin | Solemn Memory",
+};
+
 export default function App() {
   const { pathname } = useLocation();
+  const mainRef = useRef(null);
+  const previousPathname = useRef(pathname);
   const [savedCart] = useState(loadSavedCart);
   const [cartItems, setCartItems] =
     useState(savedCart.items);
@@ -33,6 +47,18 @@ export default function App() {
   useEffect(() => {
     saveCart(cartItems);
   }, [cartItems]);
+
+  // Give every page its own title (product pages set theirs) and, after a
+  // client-side navigation, move focus to the new page so screen readers
+  // announce it instead of staying on the link that was used.
+  useEffect(() => {
+    const title = PAGE_TITLES[pathname];
+    if (title) document.title = title;
+    if (previousPathname.current !== pathname) {
+      previousPathname.current = pathname;
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -179,13 +205,18 @@ export default function App() {
   }
 
   return (
-    <main className="solemn-font min-h-screen bg-white">
+    <div className="solemn-font min-h-screen bg-white">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
       <Header
         cartItemCount={cartItemCount}
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}
       />
 
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="outline-none">
       <Routes>
         <Route
           path="/"
@@ -201,6 +232,7 @@ export default function App() {
           element={
             <ShopPage
               loading={catalogLoading}
+              title="New Arrivals"
               products={catalogProducts.filter(
                 (product) =>
                   product.placement ===
@@ -212,7 +244,7 @@ export default function App() {
 
         <Route
           path="/shop-all"
-          element={<ShopPage loading={catalogLoading} products={catalogProducts} />}
+          element={<ShopPage loading={catalogLoading} title="Shop All" products={catalogProducts} />}
         />
 
         <Route path="/policies" element={<PoliciesPage />} />
@@ -239,6 +271,7 @@ export default function App() {
           element={
             <ShopPage
               loading={catalogLoading}
+              title="Collection"
               products={catalogProducts.filter(
                 (product) =>
                   product.placement ===
@@ -253,6 +286,7 @@ export default function App() {
           element={
             <ShopPage
               loading={catalogLoading}
+              title="Memories"
               products={catalogProducts.filter(
                 (product) =>
                   product.placement ===
@@ -300,8 +334,9 @@ export default function App() {
           }
         />
       </Routes>
+      </main>
 
       {!pathname.startsWith("/admin") && <Footer />}
-    </main>
+    </div>
   );
 }

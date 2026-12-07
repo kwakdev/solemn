@@ -119,11 +119,13 @@ export default function CartPage({
             >
               <NavLink
                 to={item.slug ? `/products/${item.slug}` : "/shop"}
+                aria-hidden="true"
+                tabIndex={-1}
                 className="block max-w-[220px] bg-white sm:max-w-none"
               >
                 {item.image && <img
                   src={item.image}
-                  alt={item.name}
+                  alt=""
                   className="aspect-square h-full w-full object-contain"
                 />}
               </NavLink>
@@ -152,13 +154,14 @@ export default function CartPage({
                       item.cartKey,
                     );
                   }}
+                  aria-label={`Remove ${item.name}, size ${item.size}, from cart`}
                   className="mt-5 text-sm underline underline-offset-4 transition-opacity hover:opacity-50"
                 >
                   Remove
                 </button>
               </div>
 
-              <div className="flex w-fit items-center border border-black">
+              <div role="group" aria-label={`${item.name}, size ${item.size}, quantity`} className="flex w-fit items-center border border-black">
                 <button
                   type="button"
                   disabled={isCheckingOut}
@@ -168,7 +171,7 @@ export default function CartPage({
                       item.quantity - 1,
                     );
                   }}
-                  aria-label={`Decrease ${item.name} quantity`}
+                  aria-label={`Decrease ${item.name}, size ${item.size}, quantity`}
                   className="flex h-12 w-12 items-center justify-center text-xl transition hover:bg-black hover:text-white"
                 >
                   −
@@ -187,7 +190,7 @@ export default function CartPage({
                       item.quantity + 1,
                     );
                   }}
-                  aria-label={`Increase ${item.name} quantity`}
+                  aria-label={`Increase ${item.name}, size ${item.size}, quantity`}
                   className="flex h-12 w-12 items-center justify-center text-xl transition hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   +
@@ -206,7 +209,7 @@ export default function CartPage({
             </span>
           </div>
 
-          <p className="mt-4 text-sm leading-6 text-[#0F4C81]/60">
+          <p className="mt-4 text-sm leading-6 text-[#0F4C81]/80">
             {isEstimate && (
               <>
                 Prices in {currency} are estimates. You&apos;ll be charged{" "}
