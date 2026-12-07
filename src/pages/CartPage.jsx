@@ -4,6 +4,7 @@ import { buildShopifyCheckoutUrl } from "../lib/checkout";
 import { SHOPIFY_STORE_URL, loadStorefrontProducts } from "../lib/catalog";
 import { useCurrency } from "../lib/currency-context";
 import { formatMoney } from "../lib/money";
+import { CheckoutPolicyNotice } from "../StoreInformation";
 
 export default function CartPage({
   cartItems,
@@ -219,6 +220,8 @@ export default function CartPage({
             Shipping and taxes are
             calculated at checkout.
           </p>
+
+          <CheckoutPolicyNotice className="mt-3 text-sm leading-6 text-[#0F4C81]/60" />
 
           <button
             type="button"
