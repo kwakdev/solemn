@@ -221,7 +221,7 @@ export default function CartPage({
             calculated at checkout.
           </p>
 
-          <CheckoutPolicyNotice className="mt-3 text-sm leading-6 text-[#0F4C81]/60" />
+          <CheckoutPolicyNotice className="mt-3 text-sm leading-6 text-[#0F4C81]/80" />
 
           <button
             type="button"
