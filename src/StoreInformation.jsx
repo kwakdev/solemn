@@ -54,7 +54,7 @@ function InstagramLink() {
 
 export function PoliciesPage() {
   return (
-    <section className="min-h-screen bg-white px-5 pb-24 pt-40 sm:px-[8vw] sm:pt-48 lg:px-[22vw]">
+    <section className="min-h-screen bg-white px-5 pb-24 pt-28 sm:px-[8vw] sm:pt-[calc(3vh+7rem)] lg:px-[22vw]">
       <div className="mx-auto max-w-2xl space-y-16 text-center text-base leading-8 sm:text-lg">
         <h1 className="sr-only">Policies</h1>
 

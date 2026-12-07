@@ -70,7 +70,7 @@ export default function CartPage({
 
   if (cartItems.length === 0) {
     return (
-      <section className="min-h-screen bg-white px-4 pb-20 pt-40 sm:px-6 sm:pt-52">
+      <section className="min-h-screen bg-white px-4 pb-20 pt-28 sm:px-6 sm:pt-[calc(3vh+7rem)]">
         <div className="mx-auto max-w-5xl text-center">
           <h1 className="text-4xl sm:text-5xl">
             Your cart
@@ -94,7 +94,7 @@ export default function CartPage({
   }
 
   return (
-    <section className="min-h-screen bg-white px-4 pb-20 pt-36 sm:px-[5vw] sm:pb-24 sm:pt-48 lg:pl-[18vw]">
+    <section className="min-h-screen bg-white px-4 pb-20 pt-24 sm:px-[5vw] sm:pb-24 sm:pt-[calc(3vh+7rem)] lg:pl-[18vw]">
       <div className="mx-auto max-w-6xl">
         <div className="flex items-end justify-between gap-4 border-b border-black pb-5">
           <h1 className="text-3xl sm:text-5xl">

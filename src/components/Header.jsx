@@ -5,14 +5,14 @@ function CartButton({ itemCount }) {
     <NavLink
       to="/cart"
       aria-label={`Open cart with ${itemCount} items`}
-      className="fixed right-3 top-3 z-[200] no-underline sm:right-[5vw] sm:top-[5vh]"
+      className="fixed right-3 top-3 z-[200] no-underline sm:right-[5vw] sm:top-[3vh]"
     >
       <div className="relative">
         <img
           src="/cart.png"
           alt=""
           draggable="false"
-          className="h-14 w-14 object-contain sm:h-24 sm:w-24"
+          className="h-14 w-14 object-contain sm:h-20 sm:w-20"
         />
 
         {itemCount > 0 && (
@@ -73,7 +73,7 @@ function Navigation({
       <nav
         id="primary-navigation"
         aria-label="Primary navigation"
-        className={`fixed inset-0 z-[200] flex min-h-[100dvh] flex-col items-center justify-center bg-white/65 px-6 py-24 backdrop-blur-sm transition-opacity duration-500 ease-out sm:inset-auto sm:left-[5vw] sm:top-[6vh] sm:min-h-0 sm:items-start sm:justify-start sm:gap-6 sm:bg-transparent sm:p-0 sm:opacity-100 sm:backdrop-blur-none sm:transition-none ${
+        className={`fixed inset-0 z-[200] flex min-h-[100dvh] flex-col items-center justify-center bg-white/65 px-6 py-24 backdrop-blur-sm transition-opacity duration-500 ease-out sm:inset-auto sm:left-[5vw] sm:top-[4vh] sm:min-h-0 sm:items-start sm:justify-start sm:gap-6 sm:bg-transparent sm:p-0 sm:opacity-100 sm:backdrop-blur-none sm:transition-none ${
           isMenuOpen
             ? "opacity-100"
             : "invisible pointer-events-none opacity-0 sm:visible sm:pointer-events-auto"
@@ -154,7 +154,7 @@ export default function Header({
     <header>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[190] h-20 bg-white sm:hidden"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[190] h-20 bg-white sm:h-[calc(3vh+5.5rem)]"
       />
 
       <Navigation
@@ -164,7 +164,7 @@ export default function Header({
 
       <NavLink
         to="/"
-        className={`fixed left-1/2 top-7 z-[200] -translate-x-1/2 whitespace-nowrap text-xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 sm:top-[5vh] sm:text-6xl sm:opacity-100 ${
+        className={`fixed left-1/2 top-7 z-[200] -translate-x-1/2 whitespace-nowrap text-xl leading-none text-[#0F4C81] no-underline transition-opacity duration-300 sm:top-[3vh] sm:text-6xl sm:opacity-100 ${
           isMenuOpen
             ? "opacity-0"
             : "opacity-100"

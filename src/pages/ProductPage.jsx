@@ -148,7 +148,7 @@ function ProductPageDetails({
   }
 
   return (
-    <section className="min-h-screen bg-white px-4 pb-20 pt-36 sm:px-[5vw] sm:pb-24 sm:pt-40 lg:pl-[18vw] lg:pt-56">
+    <section className="min-h-screen bg-white px-4 pb-20 pt-24 sm:px-[5vw] sm:pb-24 sm:pt-[calc(3vh+7rem)] lg:pl-[18vw]">
       <div className="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)] lg:gap-16">
         <ProductGallery
           key={product.images.join("|")}
@@ -156,7 +156,7 @@ function ProductPageDetails({
           name={product.name}
         />
 
-        <aside className="lg:sticky lg:top-56 lg:self-start">
+        <aside className="lg:sticky lg:top-[calc(3vh+7rem)] lg:self-start">
           <NavLink
             to="/shop"
             className="mb-8 inline-block text-sm text-[#0F4C81]/50 no-underline transition-opacity hover:opacity-50"

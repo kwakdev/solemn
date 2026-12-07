@@ -1,6 +1,6 @@
 export default function AboutPage() {
   return (
-    <section className="flex min-h-screen items-center justify-center bg-white px-5 pb-20 pt-40 sm:px-[8vw] sm:pb-24 sm:pt-48 lg:px-[10vw] lg:py-40">
+    <section className="flex min-h-screen items-center justify-center bg-white px-5 pb-20 pt-28 sm:px-[8vw] sm:pb-24 sm:pt-[calc(3vh+7rem)] lg:px-[10vw]">
       <div className="mx-auto max-w-3xl text-center">
         <h1 className="text-3xl sm:text-4xl">
           About
