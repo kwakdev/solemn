@@ -91,6 +91,12 @@ export function PoliciesPage() {
             It is not sent to us until you check out.
           </p>
           <p>
+            To show prices in your local currency, our hosting provider tells the site which
+            country you are visiting from, based on your IP address. We use it only to
+            preselect your country and currency, and we don&apos;t store it. If you pick a
+            country yourself, that choice is saved in your browser.
+          </p>
+          <p>
             Checkout and payment are handled by Shopify. When you place an order, Shopify
             collects your name, email, shipping address and payment details on our behalf
             to process and ship your order. We never see or store your full card details.
@@ -113,9 +119,15 @@ export function PoliciesPage() {
             policies on this page.
           </p>
           <p>
-            All prices are listed in USD. Taxes and shipping are calculated at checkout.
-            Product photos are as accurate as we can make them, but colours may look slightly
-            different on your screen.
+            Our prices are set in US dollars (USD), and every order is charged in USD at
+            checkout. If you choose another country or region on this site, prices are shown
+            in that currency as an estimate only, converted using recent published exchange
+            rates. Your bank or card issuer may convert the USD charge at its own rate and may
+            add fees, so the amount on your statement can differ slightly from the estimate.
+          </p>
+          <p>
+            Taxes and shipping are calculated at checkout. Product photos are as accurate as we
+            can make them, but colours may look slightly different on your screen.
           </p>
           <p>
             Items are limited and orders are subject to availability. We may cancel an order
