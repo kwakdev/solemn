@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Footer from "./components/Footer";
 import Header from "./components/Header";
 import { PoliciesPage } from "./StoreInformation";
 import { loadSavedCart, saveCart } from "./lib/cart-storage";
@@ -19,6 +20,7 @@ const AdminSetupPage = lazy(() =>
 );
 
 export default function App() {
+  const { pathname } = useLocation();
   const [savedCart] = useState(loadSavedCart);
   const [cartItems, setCartItems] =
     useState(savedCart.items);
@@ -298,6 +300,8 @@ export default function App() {
           }
         />
       </Routes>
+
+      {!pathname.startsWith("/admin") && <Footer />}
     </main>
   );
 }

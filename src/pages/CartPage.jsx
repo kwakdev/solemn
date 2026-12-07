@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { buildShopifyCheckoutUrl } from "../lib/checkout";
 import { SHOPIFY_STORE_URL, loadStorefrontProducts } from "../lib/catalog";
+import { useCurrency } from "../lib/currency-context";
 import { formatMoney } from "../lib/money";
 
 export default function CartPage({
@@ -15,6 +16,7 @@ export default function CartPage({
   removeFromCart,
   clearCart,
 }) {
+  const { formatPrice, isEstimate, currency } = useCurrency();
   const [checkoutStatus, setCheckoutStatus] = useState("");
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const checkoutInProgress = useRef(false);
@@ -139,9 +141,7 @@ export default function CartPage({
                 </p>
 
                 <p className="mt-2">
-                  {formatMoney(
-                    item.priceValue,
-                  )}
+                  {formatPrice(item.priceValue)}
                 </p>
 
                 <button
@@ -202,11 +202,17 @@ export default function CartPage({
             <span>Subtotal</span>
 
             <span>
-              {formatMoney(subtotal)}
+              {formatPrice(subtotal)}
             </span>
           </div>
 
           <p className="mt-4 text-sm leading-6 text-[#0F4C81]/60">
+            {isEstimate && (
+              <>
+                Prices in {currency} are estimates. You&apos;ll be charged{" "}
+                {formatMoney(subtotal)} at checkout, and your bank may convert it.{" "}
+              </>
+            )}
             Shipping and taxes are
             calculated at checkout.
           </p>
