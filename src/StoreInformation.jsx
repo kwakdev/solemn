@@ -216,6 +216,13 @@ export function PoliciesPage() {
             and keep it only briefly in their logs. We don&apos;t use it to identify you.
           </p>
           <p>
+            <span className="italic">Visit statistics.</span> We
+            use Vercel Web Analytics to count page views and see which pages are popular. It
+            doesn&apos;t use cookies or store anything in your browser, and it doesn&apos;t
+            identify you or follow you across other websites. Visits are counted anonymously
+            and the data is kept in aggregate only.
+          </p>
+          <p>
             <span className="italic">Orders.</span> Checkout
             and payment are handled by Shopify. When you place an order, Shopify collects your
             name, email, shipping address and payment details on our behalf to process and ship
@@ -231,8 +238,8 @@ export function PoliciesPage() {
 
           <PolicySubheading>What we don&apos;t do</PolicySubheading>
           <p>
-            We don&apos;t use analytics, advertising cookies, tracking pixels or social media
-            trackers. We don&apos;t send marketing emails unless you choose to sign up. We do not
+            Apart from the anonymous visit statistics above, we don&apos;t use analytics,
+            advertising cookies, tracking pixels or social media trackers. We don&apos;t send marketing emails unless you choose to sign up. We do not
             sell your personal information or share it for advertising.
           </p>
 
@@ -285,7 +292,8 @@ export function PoliciesPage() {
         <PolicySection id="cookies" title="Cookie policy">
           <p>
             This site doesn&apos;t set advertising or analytics cookies, so there is nothing to
-            opt out of. It uses your browser&apos;s local storage only for features you ask for:
+            opt out of. Our visit statistics (Vercel Web Analytics) are cookieless and store
+            nothing on your device. It uses your browser&apos;s local storage only for features you ask for:
           </p>
           <ul className="space-y-1">
             <li>Your cart (stored as &quot;solemn-cart&quot;)</li>
