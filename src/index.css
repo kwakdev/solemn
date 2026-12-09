@@ -34,6 +34,11 @@ html {
   outline-offset: 3px;
 }
 
+/* The early-access code field shows focus with a thicker underline instead. */
+#early-access-code:focus-visible {
+  outline: none;
+}
+
 .skip-link {
   position: fixed;
   left: 1rem;
