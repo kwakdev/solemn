@@ -107,3 +107,27 @@ test("without a token the catalog is returned unchanged and Shopify is not calle
   });
   assert.equal(result, products);
 });
+
+test("a token without the inventory scope still reports sold-out sizes", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  const gid = (id) => `gid://shopify/ProductVariant/${id}`;
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      data: { nodes: [
+        { id: gid("111"), availableForSale: true, quantityAvailable: null },
+        { id: gid("222"), availableForSale: false, quantityAvailable: null },
+      ] },
+      errors: [{ message: "Access denied for quantityAvailable field" }],
+    }),
+  });
+  const inventory = await fetchShopifyInventory(["111", "222"], {
+    storeUrl: "https://qa-solemn.myshopify.com",
+    token: "public-token",
+    fetchImpl,
+  });
+  const [jorts] = applyShopifyInventory(products, inventory);
+  assert.deepEqual(jorts.sizes.map((size) => size.stock), [5, 0, 5, 0]);
+  assert.equal(jorts.sizes[1].available, false);
+});
