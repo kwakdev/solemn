@@ -19,6 +19,11 @@ const AdminSetupPage = lazy(() =>
   import("./AdminPage").then((module) => ({ default: module.AdminSetupPage })),
 );
 
+// How old the catalog (and its live Shopify stock) may get before a product
+// page visit or returning to the tab reloads it.
+const CATALOG_REFRESH_MS = 60_000;
+const isStale = (loadedAt) => Date.now() - loadedAt > CATALOG_REFRESH_MS;
+
 const PAGE_TITLES = {
   "/": "Solemn Memory",
   "/shop": "New Arrivals | Solemn Memory",
@@ -43,6 +48,7 @@ export default function App() {
     useState(false);
   const [catalogProducts, setCatalogProducts] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(isFirebaseConfigured);
+  const catalogLoadedAt = useRef(0);
 
   useEffect(() => {
     saveCart(cartItems);
@@ -62,12 +68,14 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
+    let loaded = false;
 
     async function loadProducts() {
       if (!isFirebaseConfigured) {
         return;
       }
 
+      catalogLoadedAt.current = Date.now();
       try {
         const nextProducts =
           await loadStorefrontProducts();
@@ -82,12 +90,20 @@ export default function App() {
             ),
           );
           setCatalogReady(true);
+          loaded = true;
         }
       } catch {
-        if (!cancelled) setCatalogReady(false);
+        // A failed background refresh keeps the catalog already on screen.
+        if (!cancelled && !loaded) setCatalogReady(false);
       } finally {
         if (!cancelled) setCatalogLoading(false);
       }
+    }
+
+    // Stock changes in Shopify while a shopper browses, so reload it when they
+    // come back to the tab after a while.
+    function refreshWhenVisible() {
+      if (document.visibilityState === "visible" && isStale(catalogLoadedAt.current)) loadProducts();
     }
 
     loadProducts();
@@ -95,6 +111,7 @@ export default function App() {
       "solemn-products-updated",
       loadProducts,
     );
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
     return () => {
       cancelled = true;
@@ -102,8 +119,16 @@ export default function App() {
         "solemn-products-updated",
         loadProducts,
       );
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, []);
+
+  // Opening a product page shows fresh stock if the catalog is over a minute old.
+  useEffect(() => {
+    if (pathname.startsWith("/products/") && isStale(catalogLoadedAt.current)) {
+      window.dispatchEvent(new Event("solemn-products-updated"));
+    }
+  }, [pathname]);
 
   const cartItemCount = useMemo(() => {
     return cartItems.reduce(

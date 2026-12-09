@@ -51,10 +51,17 @@ export async function fetchShopifyInventory(variantIds, {
     });
     if (!response.ok) throw new Error(`Shopify inventory request failed (${response.status}).`);
     const payload = await response.json();
-    if (payload?.errors?.length) {
-      throw new Error(`Shopify inventory request failed: ${payload.errors[0]?.message ?? "unknown error"}`);
+    // A token without the "unauthenticated_read_product_inventory" scope gets an
+    // "access denied" error for quantityAvailable but still returns the nodes
+    // with availableForSale, so sold-out sizes are still caught. Only give up
+    // when Shopify sent no data at all.
+    if (!Array.isArray(payload?.data?.nodes)) {
+      throw new Error(`Shopify inventory request failed: ${payload?.errors?.[0]?.message ?? "no data returned"}`);
     }
-    for (const node of payload?.data?.nodes ?? []) {
+    if (payload.errors?.length) {
+      console.warn("Shopify reported a problem with live stock; using what it returned.", payload.errors[0]?.message);
+    }
+    for (const node of payload.data.nodes) {
       const id = typeof node?.id === "string" ? node.id.split("/").pop() : "";
       if (!isShopifyVariantId(id)) continue;
       inventory.set(id, {
