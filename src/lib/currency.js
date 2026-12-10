@@ -45,7 +45,7 @@ export const COUNTRIES = [
   { code: "US", name: "United States", currency: "USD" },
 ];
 
-export const DEFAULT_COUNTRY = "US";
+export const DEFAULT_COUNTRY = "CA";
 
 const byCode = new Map(COUNTRIES.map((country) => [country.code, country]));
 
@@ -90,11 +90,11 @@ export function usableRate(rates, currency) {
   return Number.isFinite(rate) && rate > 0 ? rate : null;
 }
 
-// Formats a USD amount in the shopper's currency, e.g. "$61.75 CAD".
-// Falls back to USD when we have no rate for that currency.
-export function formatConverted(amountUsd, currency, rates) {
+// Formats a store-currency (CAD) amount in the shopper's currency, e.g. "$32.50 USD".
+// Falls back to CAD when we have no rate for that currency.
+export function formatConverted(amount, currency, rates) {
   const rate = usableRate(rates, currency);
-  if (currency === STORE_CURRENCY || rate === null) return formatMoney(amountUsd);
-  const converted = (Number(amountUsd) || 0) * rate;
+  if (currency === STORE_CURRENCY || rate === null) return formatMoney(amount);
+  const converted = (Number(amount) || 0) * rate;
   return `${formatterFor(currency).format(converted)} ${currency}`;
 }

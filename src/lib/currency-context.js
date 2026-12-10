@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import { STORE_CURRENCY, formatMoney } from "./money.js";
 
 export const CurrencyContext = createContext({
-  country: { code: "US", name: "United States", currency: STORE_CURRENCY },
+  country: { code: "CA", name: "Canada", currency: STORE_CURRENCY },
   currency: STORE_CURRENCY,
   isEstimate: false,
   formatPrice: formatMoney,

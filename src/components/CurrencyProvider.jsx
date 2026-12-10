@@ -4,7 +4,7 @@ import { CurrencyContext } from "../lib/currency-context";
 import { STORE_CURRENCY } from "../lib/money";
 
 const COUNTRY_KEY = "solemn-country";
-const RATES_KEY = "solemn-rates";
+const RATES_KEY = `solemn-rates-${STORE_CURRENCY.toLowerCase()}`;
 const RATES_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 function readStorage(key) {
@@ -88,7 +88,7 @@ export default function CurrencyProvider({ children }) {
       country,
       currency: showingConverted ? country.currency : STORE_CURRENCY,
       isEstimate: showingConverted,
-      formatPrice: (amountUsd) => formatConverted(amountUsd, country.currency, rates),
+      formatPrice: (amount) => formatConverted(amount, country.currency, rates),
       setCountryCode,
     };
   }, [country, rates, setCountryCode]);
