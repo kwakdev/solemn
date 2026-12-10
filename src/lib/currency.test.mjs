@@ -19,16 +19,16 @@ test("every country code is unique and two letters", () => {
   assert.ok(codes.every((code) => /^[A-Z]{2}$/.test(code)));
 });
 
-test("converts USD amounts with the currency code", () => {
-  const rates = { CAD: 1.4, JPY: 150.5, EUR: 0.9 };
-  assert.equal(formatConverted(45, "USD", rates), "$45.00 USD");
-  assert.equal(formatConverted(45, "CAD", rates), "$63.00 CAD");
-  assert.equal(formatConverted(45, "JPY", rates), "¥6,773 JPY");
-  assert.equal(formatConverted(10, "EUR", rates), "€9.00 EUR");
+test("converts CAD amounts with the currency code", () => {
+  const rates = { USD: 0.7, JPY: 110.5, EUR: 0.6 };
+  assert.equal(formatConverted(45, "CAD", rates), "$45.00 CAD");
+  assert.equal(formatConverted(45, "USD", rates), "$31.50 USD");
+  assert.equal(formatConverted(45, "JPY", rates), "¥4,973 JPY");
+  assert.equal(formatConverted(10, "EUR", rates), "€6.00 EUR");
 });
 
-test("falls back to USD when a rate is missing or bad", () => {
-  assert.equal(formatConverted(45, "CAD", {}), "$45.00 USD");
-  assert.equal(formatConverted(45, "CAD", { CAD: 0 }), "$45.00 USD");
-  assert.equal(formatConverted(45, "CAD", null), "$45.00 USD");
+test("falls back to CAD when a rate is missing or bad", () => {
+  assert.equal(formatConverted(45, "USD", {}), "$45.00 CAD");
+  assert.equal(formatConverted(45, "USD", { USD: 0 }), "$45.00 CAD");
+  assert.equal(formatConverted(45, "USD", null), "$45.00 CAD");
 });

@@ -409,7 +409,7 @@ function AdminDashboard({ user, onSignOut }) {
             </label>
 
             <label className="block">
-              <span className="mb-2 block text-sm">Regular price (USD)</span>
+              <span className="mb-2 block text-sm">Regular price (CAD)</span>
               <input
                 required
                 type="number"
@@ -454,7 +454,7 @@ function AdminDashboard({ user, onSignOut }) {
             {saleEnabled && (
               <div className="mt-5">
                 <label className="block">
-                  <span className="mb-2 block text-sm">Sale price (USD)</span>
+                  <span className="mb-2 block text-sm">Sale price (CAD)</span>
                   <input
                     required
                     type="number"

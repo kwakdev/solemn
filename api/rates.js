@@ -1,10 +1,11 @@
-// Exchange rates from USD (the store currency) for display-only price estimates.
+// Exchange rates from CAD (the store currency) for display-only price estimates.
 // Source: Frankfurter (central bank reference rates, no API key). Vercel's CDN
 // caches the answer for 6 hours so visitors don't each hit the upstream API.
+const BASE = "CAD";
 const TIMEOUT_MS = 5000;
 
 async function fromV2() {
-  const response = await fetch("https://api.frankfurter.dev/v2/rates?base=USD", {
+  const response = await fetch(`https://api.frankfurter.dev/v2/rates?base=${BASE}`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`v2 ${response.status}`);
@@ -12,13 +13,13 @@ async function fromV2() {
   if (!Array.isArray(list)) throw new Error("v2 unexpected shape");
   const rates = {};
   for (const entry of list) {
-    if (entry?.base === "USD" && typeof entry.quote === "string") rates[entry.quote] = entry.rate;
+    if (entry?.base === BASE && typeof entry.quote === "string") rates[entry.quote] = entry.rate;
   }
   return { date: list[0]?.date ?? null, rates };
 }
 
 async function fromV1() {
-  const response = await fetch("https://api.frankfurter.dev/v1/latest?base=USD", {
+  const response = await fetch(`https://api.frankfurter.dev/v1/latest?base=${BASE}`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`v1 ${response.status}`);
@@ -27,7 +28,7 @@ async function fromV1() {
 }
 
 function clean(rates) {
-  const result = { USD: 1 };
+  const result = { [BASE]: 1 };
   for (const [code, rate] of Object.entries(rates)) {
     if (/^[A-Z]{3}$/.test(code) && typeof rate === "number" && Number.isFinite(rate) && rate > 0) {
       result[code] = rate;
@@ -43,7 +44,7 @@ export async function GET() {
       const cleaned = clean(rates);
       if (Object.keys(cleaned).length > 1) {
         return Response.json(
-          { base: "USD", date, rates: cleaned },
+          { base: BASE, date, rates: cleaned },
           { headers: { "Cache-Control": "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400" } },
         );
       }

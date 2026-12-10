@@ -320,10 +320,10 @@ export function PoliciesPage() {
 
           <PolicySubheading>Prices and payment</PolicySubheading>
           <p>
-            Our prices are set in US dollars (USD), and every order is charged in USD at
+            Our prices are set in Canadian dollars (CAD), and every order is charged in CAD at
             checkout. If you choose another country or region on this site, prices are shown
             in that currency as an estimate only, converted using recent published exchange
-            rates. Your bank or card issuer may convert the USD charge at its own rate and may
+            rates. Your bank or card issuer may convert the CAD charge at its own rate and may
             add fees, so the amount on your statement can differ slightly from the estimate.
           </p>
           <p>
