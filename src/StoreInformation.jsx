@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 // Store-approved policy copy can be maintained here.
 // These policies are plain-language templates, not legal advice.
 export const POLICIES_LAST_UPDATED = "December 15, 2026";
-export const instagramHandle = "solemn.memory";
+export const instagramHandle = "solemn__memory";
 export const instagramUrl = `https://www.instagram.com/${instagramHandle}/`;
 
 // Business details shown under "Contact" on /policies. Fill these in with the

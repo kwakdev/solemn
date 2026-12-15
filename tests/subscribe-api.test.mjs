@@ -41,7 +41,7 @@ function fakeShopify({ existing = {} } = {}) {
     if (query.includes("FindCustomer")) {
       const [field] = variables.query.split(":");
       const id = existing[field];
-      return Response.json({ data: { customers: { nodes: id ? [{ id }] : [] } } });
+      return Response.json({ data: { customers: { nodes: id ? [{ id, defaultPhoneNumber: null }] : [] } } });
     }
     const name = query.match(/\{\s*(\w+)\(/)[1];
     return Response.json({ data: { [name]: { customer: { id: "gid://shopify/Customer/9" }, userErrors: [] } } });
@@ -97,6 +97,18 @@ test("updates consent on an existing customer instead of creating one", async ()
   assert.equal(response.status, 200);
   const update = calls.find((call) => call.query?.includes("customerSmsMarketingConsentUpdate"));
   assert.equal(update.variables.input.customerId, "gid://shopify/Customer/1");
+  assert.ok(!calls.some((call) => call.query?.includes("customerCreate")));
+});
+
+test("adds the phone to the customer who already signed up by email", async () => {
+  configure();
+  const calls = fakeShopify({ existing: { email: "gid://shopify/Customer/5" } });
+  const response = await POST(request({ emailConsent: true, email: "a@example.com", smsConsent: true, phone: "4165551234" }));
+  assert.equal(response.status, 200);
+  const setPhone = calls.find((call) => call.query?.includes("customerUpdate"));
+  assert.deepEqual(setPhone.variables.input, { id: "gid://shopify/Customer/5", phone: "+14165551234" });
+  const sms = calls.find((call) => call.query?.includes("customerSmsMarketingConsentUpdate"));
+  assert.equal(sms.variables.input.customerId, "gid://shopify/Customer/5");
   assert.ok(!calls.some((call) => call.query?.includes("customerCreate")));
 });
 

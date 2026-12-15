@@ -94,7 +94,7 @@ function throwOnUserErrors(payload, what) {
 }
 
 const FIND_CUSTOMER = `query FindCustomer($query: String!) {
-  customers(first: 1, query: $query) { nodes { id } }
+  customers(first: 1, query: $query) { nodes { id defaultPhoneNumber { phoneNumber } } }
 }`;
 
 const CREATE_CUSTOMER = `mutation CreateCustomer($input: CustomerInput!) {
@@ -109,14 +109,26 @@ const UPDATE_SMS_CONSENT = `mutation SmsConsent($input: CustomerSmsMarketingCons
   customerSmsMarketingConsentUpdate(input: $input) { userErrors { field message } }
 }`;
 
+const SET_PHONE = `mutation SetPhone($input: CustomerInput!) {
+  customerUpdate(input: $input) { userErrors { field message } }
+}`;
+
 const ADD_TAGS = `mutation AddTags($id: ID!, $tags: [String!]!) {
   tagsAdd(id: $id, tags: $tags) { userErrors { field message } }
 }`;
 
-async function findCustomerId(domain, token, field, value) {
+async function findCustomer(domain, token, field, value) {
   // validateSignup only lets through emails and E.164 numbers without quotes.
   const data = await adminGraphql(domain, token, FIND_CUSTOMER, { query: `${field}:"${value}"` });
-  return data?.customers?.nodes?.[0]?.id || null;
+  const node = data?.customers?.nodes?.[0];
+  return node ? { id: node.id, hasPhone: Boolean(node.defaultPhoneNumber?.phoneNumber) } : null;
+}
+
+async function subscribeSms(domain, token, id, consent) {
+  const data = await adminGraphql(domain, token, UPDATE_SMS_CONSENT, {
+    input: { customerId: id, smsMarketingConsent: consent },
+  });
+  throwOnUserErrors(data?.customerSmsMarketingConsentUpdate, "SMS consent update failed");
 }
 
 /**
@@ -128,9 +140,11 @@ export async function subscribe({ email, phone }, now = new Date()) {
   const token = await accessToken(domain);
   const consent = marketingConsent(now);
   const remaining = { email, phone };
+  let emailCustomer = null;
 
   if (email) {
-    const id = await findCustomerId(domain, token, "email", email);
+    emailCustomer = await findCustomer(domain, token, "email", email);
+    const id = emailCustomer?.id;
     if (id) {
       const data = await adminGraphql(domain, token, UPDATE_EMAIL_CONSENT, {
         input: { customerId: id, emailMarketingConsent: consent },
@@ -142,13 +156,16 @@ export async function subscribe({ email, phone }, now = new Date()) {
   }
 
   if (phone) {
-    const id = await findCustomerId(domain, token, "phone", phone);
-    if (id) {
-      const data = await adminGraphql(domain, token, UPDATE_SMS_CONSENT, {
-        input: { customerId: id, smsMarketingConsent: consent },
-      });
-      throwOnUserErrors(data?.customerSmsMarketingConsentUpdate, "SMS consent update failed");
-      await adminGraphql(domain, token, ADD_TAGS, { id, tags: [SIGNUP_TAG] });
+    const phoneCustomer = await findCustomer(domain, token, "phone", phone);
+    if (phoneCustomer) {
+      await subscribeSms(domain, token, phoneCustomer.id, consent);
+      await adminGraphql(domain, token, ADD_TAGS, { id: phoneCustomer.id, tags: [SIGNUP_TAG] });
+      remaining.phone = null;
+    } else if (emailCustomer && !emailCustomer.hasPhone) {
+      // Same person signing up for texts after email: keep one customer.
+      const data = await adminGraphql(domain, token, SET_PHONE, { input: { id: emailCustomer.id, phone } });
+      throwOnUserErrors(data?.customerUpdate, "Adding phone failed");
+      await subscribeSms(domain, token, emailCustomer.id, consent);
       remaining.phone = null;
     }
   }
