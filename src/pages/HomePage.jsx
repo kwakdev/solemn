@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 
 function prefersReducedMotion() {
@@ -8,19 +8,14 @@ function prefersReducedMotion() {
 
 export default function HomePage({ isMenuOpen }) {
   const videoRef = useRef(null);
-  // Moving content that loops needs a way to stop it (WCAG 2.2.2), and
-  // visitors who ask for reduced motion should not get it autoplaying.
-  const [isPaused, setIsPaused] = useState(prefersReducedMotion);
 
+  // The video plays on its own, with no pause button. Visitors who ask their
+  // device for reduced motion see the first frame instead.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    if (isPaused) {
-      video.pause();
-    } else {
-      video.play()?.catch(() => setIsPaused(true));
-    }
-  }, [isPaused]);
+    if (!video || prefersReducedMotion()) return;
+    video.play()?.catch(() => {});
+  }, []);
 
   return (
     <section aria-labelledby="home-heading" className="flex min-h-screen items-center justify-center bg-white pt-20 sm:px-[6vw] sm:pb-8 sm:pt-[calc(3vh+6rem)]">
@@ -53,14 +48,6 @@ export default function HomePage({ isMenuOpen }) {
             />
           </video>
         </NavLink>
-
-        <button
-          type="button"
-          onClick={() => setIsPaused((paused) => !paused)}
-          className="absolute bottom-2 right-3 bg-white/80 px-2 py-1 text-sm text-[#0F4C81] underline-offset-4 hover:underline"
-        >
-          {isPaused ? "Play video" : "Pause video"}
-        </button>
       </div>
     </section>
   );
