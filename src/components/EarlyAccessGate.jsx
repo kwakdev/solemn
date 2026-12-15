@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import MarketingSignup from "./MarketingSignup";
+import PoliciesCornerLink from "./PoliciesCornerLink";
 import { checkCode, hasEarlyAccess, isOpenPath, rememberEarlyAccess } from "../lib/early-access";
 
 function EarlyAccessScreen({ onUnlock }) {
@@ -34,7 +36,7 @@ function EarlyAccessScreen({ onUnlock }) {
   }
 
   return (
-    <main className="solemn-font flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6 text-center text-[#0F4C81]">
+    <main className="solemn-font flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6 pb-16 pt-12 text-center text-[#0F4C81]">
       <h1 className="m-0 whitespace-nowrap text-4xl font-normal leading-none sm:text-6xl">solemn memory.</h1>
       <p className="mb-0 mt-6 text-lg italic sm:text-xl">early access</p>
 
@@ -66,6 +68,10 @@ function EarlyAccessScreen({ onUnlock }) {
           {error}
         </p>
       </form>
+
+      <MarketingSignup className="mt-4 max-w-xs" />
+
+      <PoliciesCornerLink />
     </main>
   );
 }

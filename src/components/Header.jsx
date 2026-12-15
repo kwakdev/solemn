@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import PoliciesCornerLink from "./PoliciesCornerLink";
 
 function CartButton({ itemCount }) {
   return (
@@ -132,16 +133,6 @@ function Navigation({
           </NavLink>
 
           <NavLink
-            to="/policies"
-            onClick={() => {
-              setIsMenuOpen(false);
-            }}
-            className={linkClasses}
-          >
-            Policies
-          </NavLink>
-
-          <NavLink
             to="/about"
             onClick={() => {
               setIsMenuOpen(false);
@@ -194,6 +185,8 @@ export default function Header({
       >
         Admin
       </NavLink>
+
+      <PoliciesCornerLink />
     </header>
   );
 }
