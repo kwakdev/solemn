@@ -58,7 +58,7 @@ const policyLinks = [
   { id: "privacy", label: "Privacy" },
   { id: "cookies", label: "Cookies" },
   { id: "terms", label: "Terms" },
-  { id: "sms", label: "Texts" },
+  { id: "marketing", label: "Emails & texts" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -232,13 +232,14 @@ export function PoliciesPage() {
             also applies at checkout.
           </p>
           <p>
-            <span className="italic">Text messages.</span> If
-            you sign up for texts, we collect your mobile number and a record of your consent:
-            the date and time you signed up, the wording you agreed to, your IP address and your
-            browser type. We use your number only to send you the marketing texts you asked for
-            (new drops, restocks and offers) and to honour your requests to stop. Our texting
-            provider, Omnisend, stores this on our behalf and records whether you have replied
-            STOP. Signing up is optional and is never needed to buy from us.
+            <span className="italic">Marketing emails and texts.</span> If
+            you sign up on this site or tick the box at checkout, we collect your email address
+            and/or mobile number and a record of your consent: what you agreed to, when, where
+            you signed up and the wording you saw. We use them only to send you the news and
+            offers you asked for (new drops, restocks and offers) and to honour your requests to
+            stop. Shopify stores this in our store&apos;s customer list and sends the emails and
+            texts for us through Shopify Messaging. Signing up is optional and is never needed
+            to buy from us.
           </p>
           <p>
             <span className="italic">Messages.</span> If you
@@ -251,18 +252,19 @@ export function PoliciesPage() {
             Apart from the anonymous visit statistics above, we don&apos;t use analytics,
             advertising cookies, tracking pixels or social media trackers. We don&apos;t send
             marketing emails or texts unless you choose to sign up. We do not sell your personal
-            information, rent or share your phone number with anyone for their own marketing, or
-            share it for advertising.
+            information, rent or share your email address or phone number with anyone for their
+            own marketing, or share it for advertising.
           </p>
 
           <PolicySubheading>Who we share it with</PolicySubheading>
           <p>
             We share personal information only with the services needed to run the store:
-            Shopify (checkout, payment and orders), Vercel (website hosting), Google Firebase
-            (product catalog), Omnisend (text messages, if you sign up) and the shipping carrier that delivers your order. These companies
-            may store or process information outside your country, including in the United
-            States and the European Union, where it may be accessible to courts and authorities under local law. We may
-            also disclose information if the law requires it.
+            Shopify (checkout, payment, orders, and marketing emails and texts if you sign up),
+            Vercel (website hosting), Google Firebase (product catalog) and the shipping carrier
+            that delivers your order. These companies may store or process information outside
+            your country, including in the United States, where it may be accessible to courts
+            and authorities under local law. We may also disclose information if the law
+            requires it.
           </p>
 
           <PolicySubheading>How long we keep it</PolicySubheading>
@@ -270,9 +272,10 @@ export function PoliciesPage() {
             We keep order records for as long as we need them to fulfil your order and handle
             any issues, and then for as long as tax and accounting law requires (in Canada,
             generally six years). Messages are kept only as long as needed to help you. If you
-            sign up for texts, we keep your number while you are subscribed. After you
-            unsubscribe, we keep your number and consent record for up to three years, only so
-            we can show we had your permission and make sure we don&apos;t text you again.
+            sign up for emails or texts, we keep your details while you are subscribed. After
+            you unsubscribe, we keep your email or number and consent record for up to three
+            years, only so we can show we had your permission and make sure we don&apos;t contact
+            you again.
           </p>
 
           <PolicySubheading>Your choices and rights</PolicySubheading>
@@ -286,8 +289,9 @@ export function PoliciesPage() {
             interest in running a secure store.
           </p>
           <p>
-            You can stop marketing texts at any time by replying STOP to any of our texts, or by
-            asking us to unsubscribe you. We will stop within 10 business days, and usually
+            You can stop marketing emails at any time with the unsubscribe link in any email,
+            and marketing texts by replying STOP to any text. You can also ask us to unsubscribe
+            you. We will stop within 10 business days, and usually
             right away.
           </p>
           <p>
@@ -389,24 +393,26 @@ export function PoliciesPage() {
           </p>
         </PolicySection>
 
-        <PolicySection id="sms" title="Text message terms">
+        <PolicySection id="marketing" title="Email and text message terms">
           <p>
-            {businessDetails.tradeName} offers an optional text message program with news about
-            new drops, restocks and offers. You join only by entering your mobile number on this
-            site and ticking the consent box. Signing up is never a condition of purchase.
+            {businessDetails.tradeName} sends optional marketing emails and texts with news about
+            new drops, restocks and offers. You join only by entering your email or mobile
+            number on this site and ticking the box for that channel, or by ticking the marketing
+            box at checkout. Signing up is never a condition of purchase.
           </p>
           <ul className="space-y-1">
             <li>Who sends them: {businessDetails.tradeName}, Toronto, Ontario, Canada.</li>
             <li>How often: message frequency varies.</li>
-            <li>How they are sent: texts may be sent using automated technology.</li>
-            <li>Cost: message and data rates may apply, depending on your mobile plan.</li>
-            <li>To stop: reply STOP to any text. You will get one text confirming you are unsubscribed, and no more marketing texts after that.</li>
-            <li>For help: reply HELP, or <ContactLink />.</li>
-            <li>Where: available for Canadian and US mobile numbers.</li>
+            <li>How texts are sent: they may be sent using automated technology, from a toll-free number.</li>
+            <li>Cost: message and data rates may apply to texts, depending on your mobile plan.</li>
+            <li>To stop emails: use the unsubscribe link in any email.</li>
+            <li>To stop texts: reply STOP to any text. You will get one text confirming you are unsubscribed, and no more marketing texts after that.</li>
+            <li>For help: <ContactLink />. Our texting number can&apos;t receive other replies.</li>
+            <li>Where: texts are available for Canadian and US mobile numbers.</li>
           </ul>
           <p>
             Mobile carriers are not responsible for delayed or undelivered messages. How we
-            handle your number is explained in our{" "}
+            handle your details is explained in our{" "}
             <a href="#privacy" className="underline underline-offset-4">privacy policy</a>.
           </p>
         </PolicySection>

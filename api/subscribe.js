@@ -1,15 +1,27 @@
-import { buildOmnisendContact, validateSignup } from "../src/lib/sms-signup.js";
+import {
+  consentNote,
+  marketingConsent,
+  SIGNUP_TAG,
+  validateSignup,
+} from "../src/lib/marketing-signup.js";
 
-// Adds a text message (SMS) subscriber to Omnisend.
+// Signs a visitor up for email and/or text marketing as a customer in the
+// Shopify store, so Shopify Messaging can send to them.
 //
-// Needs the OMNISEND_API_KEY environment variable in Vercel (Omnisend: Store
-// settings > API keys, with permission to write contacts). The key stays on
-// the server: the browser only ever talks to this function, so the site's
-// Content-Security-Policy needs no Omnisend domains.
+// Environment variables (Vercel, server-side only):
+//   SHOPIFY_STORE_DOMAIN       e.g. 677ab9-2.myshopify.com. Falls back to the
+//                              host of VITE_SHOPIFY_STORE_URL.
+//   SHOPIFY_CLIENT_ID and      From the store's app in the Shopify Dev
+//   SHOPIFY_CLIENT_SECRET      Dashboard, with read_customers and
+//                              write_customers scopes, installed on the store.
+//   SHOPIFY_ADMIN_ACCESS_TOKEN Instead of the two above, an Admin API token
+//                              (shpat_...) from an older custom app.
+// None of these reach the browser, so the site's Content-Security-Policy
+// needs no change.
 
-const OMNISEND_CONTACTS_URL = "https://api.omnisend.com/api/contacts";
-const OMNISEND_API_VERSION = process.env.OMNISEND_API_VERSION || "2026-03-15";
+const API_VERSION = process.env.SHOPIFY_ADMIN_API_VERSION || "2026-10";
 const MAX_BODY_BYTES = 2_000;
+const FAILED = "We couldn't sign you up right now. Please try again later.";
 
 const noStore = { "Cache-Control": "private, no-store" };
 
@@ -17,16 +29,148 @@ function reply(status, body) {
   return Response.json(body, { status, headers: noStore });
 }
 
-function clientIp(request) {
-  const forwarded = request.headers.get("x-forwarded-for") || "";
-  const ip = forwarded.split(",")[0].trim() || request.headers.get("x-real-ip") || "";
-  return /^[\d.:a-fA-F]{2,45}$/.test(ip) ? ip : undefined;
+export function storeDomain(env = process.env) {
+  const raw = env.SHOPIFY_STORE_DOMAIN || env.VITE_SHOPIFY_STORE_URL || "";
+  const host = raw.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
+  return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(host) ? host : null;
+}
+
+function isConfigured(env = process.env) {
+  return Boolean(
+    storeDomain(env) &&
+      (env.SHOPIFY_ADMIN_ACCESS_TOKEN || (env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET)),
+  );
+}
+
+// Tokens from the client credentials grant last 24 hours; keep one per warm
+// function instance and refresh it a few minutes early.
+let cachedToken = null;
+
+export function resetTokenCache() {
+  cachedToken = null;
+}
+
+async function accessToken(domain) {
+  if (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN) return process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
+  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.value;
+
+  const response = await fetch(`https://${domain}/admin/oauth/access_token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      client_id: process.env.SHOPIFY_CLIENT_ID,
+      client_secret: process.env.SHOPIFY_CLIENT_SECRET,
+    }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Shopify token request failed: ${response.status} ${(await response.text()).slice(0, 200)}`);
+  }
+  const { access_token: value, expires_in: expiresIn = 86_399 } = await response.json();
+  cachedToken = { value, expiresAt: Date.now() + (expiresIn - 300) * 1000 };
+  return value;
+}
+
+async function adminGraphql(domain, token, query, variables) {
+  const response = await fetch(`https://${domain}/admin/api/${API_VERSION}/graphql.json`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
+    body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.errors?.length) {
+    throw new Error(`Shopify Admin API error: ${response.status} ${JSON.stringify(result.errors || "").slice(0, 300)}`);
+  }
+  return result.data;
+}
+
+function throwOnUserErrors(payload, what) {
+  const errors = payload?.userErrors || [];
+  if (errors.length) {
+    throw new Error(`${what}: ${errors.map((e) => e.message).join("; ").slice(0, 300)}`);
+  }
+}
+
+const FIND_CUSTOMER = `query FindCustomer($query: String!) {
+  customers(first: 1, query: $query) { nodes { id } }
+}`;
+
+const CREATE_CUSTOMER = `mutation CreateCustomer($input: CustomerInput!) {
+  customerCreate(input: $input) { customer { id } userErrors { field message } }
+}`;
+
+const UPDATE_EMAIL_CONSENT = `mutation EmailConsent($input: CustomerEmailMarketingConsentUpdateInput!) {
+  customerEmailMarketingConsentUpdate(input: $input) { userErrors { field message } }
+}`;
+
+const UPDATE_SMS_CONSENT = `mutation SmsConsent($input: CustomerSmsMarketingConsentUpdateInput!) {
+  customerSmsMarketingConsentUpdate(input: $input) { userErrors { field message } }
+}`;
+
+const ADD_TAGS = `mutation AddTags($id: ID!, $tags: [String!]!) {
+  tagsAdd(id: $id, tags: $tags) { userErrors { field message } }
+}`;
+
+async function findCustomerId(domain, token, field, value) {
+  // validateSignup only lets through emails and E.164 numbers without quotes.
+  const data = await adminGraphql(domain, token, FIND_CUSTOMER, { query: `${field}:"${value}"` });
+  return data?.customers?.nodes?.[0]?.id || null;
+}
+
+/**
+ * Records the consent in Shopify: updates the customer who already has this
+ * email or phone, or creates a new customer for whatever is left.
+ */
+export async function subscribe({ email, phone }, now = new Date()) {
+  const domain = storeDomain();
+  const token = await accessToken(domain);
+  const consent = marketingConsent(now);
+  const remaining = { email, phone };
+
+  if (email) {
+    const id = await findCustomerId(domain, token, "email", email);
+    if (id) {
+      const data = await adminGraphql(domain, token, UPDATE_EMAIL_CONSENT, {
+        input: { customerId: id, emailMarketingConsent: consent },
+      });
+      throwOnUserErrors(data?.customerEmailMarketingConsentUpdate, "Email consent update failed");
+      await adminGraphql(domain, token, ADD_TAGS, { id, tags: [SIGNUP_TAG] });
+      remaining.email = null;
+    }
+  }
+
+  if (phone) {
+    const id = await findCustomerId(domain, token, "phone", phone);
+    if (id) {
+      const data = await adminGraphql(domain, token, UPDATE_SMS_CONSENT, {
+        input: { customerId: id, smsMarketingConsent: consent },
+      });
+      throwOnUserErrors(data?.customerSmsMarketingConsentUpdate, "SMS consent update failed");
+      await adminGraphql(domain, token, ADD_TAGS, { id, tags: [SIGNUP_TAG] });
+      remaining.phone = null;
+    }
+  }
+
+  if (remaining.email || remaining.phone) {
+    const input = { tags: [SIGNUP_TAG], note: consentNote({ ...remaining, now }) };
+    if (remaining.email) {
+      input.email = remaining.email;
+      input.emailMarketingConsent = consent;
+    }
+    if (remaining.phone) {
+      input.phone = remaining.phone;
+      input.smsMarketingConsent = consent;
+    }
+    const data = await adminGraphql(domain, token, CREATE_CUSTOMER, { input });
+    throwOnUserErrors(data?.customerCreate, "Customer create failed");
+  }
 }
 
 export async function POST(request) {
-  const apiKey = process.env.OMNISEND_API_KEY;
-  if (!apiKey) {
-    return reply(503, { error: "Text signups aren't open yet. Please check back soon." });
+  if (!isConfigured()) {
+    return reply(503, { error: "Signups aren't open yet. Please check back soon." });
   }
 
   const raw = await request.text();
@@ -42,35 +186,14 @@ export async function POST(request) {
   // Hidden field that people never see or fill in; bots often do.
   if (body?.website) return reply(200, { ok: true });
 
-  const { phone, error } = validateSignup(body);
+  const { email, phone, error } = validateSignup(body);
   if (error) return reply(400, { error });
 
-  const contact = buildOmnisendContact({
-    phone,
-    ip: clientIp(request),
-    userAgent: request.headers.get("user-agent") || undefined,
-  });
-
   try {
-    const response = await fetch(OMNISEND_CONTACTS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Omnisend-API-Key ${apiKey}`,
-        "Omnisend-Version": OMNISEND_API_VERSION,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(contact),
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!response.ok) {
-      const detail = (await response.text()).slice(0, 300);
-      console.error(`Omnisend contact create failed: ${response.status} ${detail}`);
-      return reply(502, { error: "We couldn't sign you up right now. Please try again later." });
-    }
+    await subscribe({ email, phone });
   } catch (err) {
-    console.error(`Omnisend request failed: ${err?.name || "Error"}`);
-    return reply(502, { error: "We couldn't sign you up right now. Please try again later." });
+    console.error(`Shopify signup failed: ${err?.message || err?.name || "Error"}`);
+    return reply(502, { error: FAILED });
   }
 
   return reply(200, { ok: true });
