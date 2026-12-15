@@ -10,7 +10,7 @@
 // false to open the site to everyone.
 
 export const EARLY_ACCESS_ENABLED = true;
-export const EARLY_ACCESS_HASH = "569d25b9510e5c6d6f965f9a371be2f337dc188a54f10b9ad95ceed399a6b657";
+export const EARLY_ACCESS_HASH = "85be282544602b788611b3cb025c413b8f3fb0b5a2687c671d5df1723688532c";
 
 const SALT = "solemn-early-access:";
 const STORAGE_KEY = "solemn-early-access";

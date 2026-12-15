@@ -1,21 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkCode, hasEarlyAccess, isOpenPath, rememberEarlyAccess } from "./early-access.js";
+import { checkCode, EARLY_ACCESS_HASH, hashCode, hasEarlyAccess, isOpenPath, rememberEarlyAccess } from "./early-access.js";
 
 function memoryStorage() {
   const values = new Map();
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)) };
 }
 
-test("accepts the early-access code, ignoring spaces", async () => {
-  assert.equal(await checkCode("20261227"), true);
-  assert.equal(await checkCode(" 2026 1227 "), true);
+// The real code never appears here: the repo is public.
+test("accepts a code whose hash matches, ignoring spaces", async () => {
+  const expected = await hashCode("1234");
+  assert.equal(await checkCode("1234", expected), true);
+  assert.equal(await checkCode(" 12 34 ", expected), true);
 });
 
 test("rejects wrong or empty codes", async () => {
-  assert.equal(await checkCode("20261228"), false);
-  assert.equal(await checkCode(""), false);
-  assert.equal(await checkCode(null), false);
+  const expected = await hashCode("1234");
+  assert.equal(await checkCode("1235", expected), false);
+  assert.equal(await checkCode("", expected), false);
+  assert.equal(await checkCode(null, expected), false);
+  assert.equal(await checkCode("20261227"), false, "the old code no longer works");
+});
+
+test("the stored code hash is a SHA-256 hex digest", () => {
+  assert.match(EARLY_ACCESS_HASH, /^[0-9a-f]{64}$/);
 });
 
 test("remembers access in storage", () => {

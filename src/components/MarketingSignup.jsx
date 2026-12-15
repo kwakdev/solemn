@@ -143,7 +143,7 @@ export default function MarketingSignup({ className = "" }) {
 
   const termsLinks = (
     <p className="m-0 mt-4 text-xs leading-5">
-      Sent by Solemn Memory, Toronto, Ontario. See our{" "}
+      Sent by Solemn Memory, Vancouver, British Columbia. See our{" "}
       <Link to="/policies#marketing" className="underline underline-offset-2">marketing terms</Link>,{" "}
       <Link to="/policies#privacy" className="underline underline-offset-2">privacy policy</Link> and{" "}
       <Link to="/policies#contact" className="underline underline-offset-2">contact details</Link>.
@@ -228,7 +228,7 @@ export default function MarketingSignup({ className = "" }) {
             <p ref={doneRef} tabIndex={-1} className="m-0 py-6 text-base outline-none">
               {signedUp
                 ? "Thank you. You can unsubscribe at any time."
-                : "No problem. You can sign up any time from the bottom of the store."}
+                : "No problem. Let us know when you change your mind."}
             </p>
           </Step>
         </div>

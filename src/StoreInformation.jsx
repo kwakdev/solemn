@@ -8,7 +8,7 @@ export const instagramHandle = "solemn__memory";
 export const instagramUrl = `https://www.instagram.com/${instagramHandle}/`;
 
 // Business details shown under "Contact" on /policies. Fill these in with the
-// owner's real details: blank fields are simply not shown. Ontario consumer law
+// owner's real details: blank fields are simply not shown. BC consumer law
 // expects an online store to show its legal name, a business address, a phone
 // number and an email address before a customer orders.
 const businessDetails = {
@@ -296,6 +296,8 @@ export function PoliciesPage() {
           </p>
           <p>
             If you have a concern we haven&apos;t resolved, you can complain to the{" "}
+            <ExternalLink href="https://www.oipc.bc.ca/">Office of the Information and Privacy Commissioner for British Columbia</ExternalLink>,{" "}
+            the{" "}
             <ExternalLink href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</ExternalLink>{" "}
             or your local data protection authority.
           </p>
@@ -381,7 +383,7 @@ export function PoliciesPage() {
 
           <PolicySubheading>Governing law</PolicySubheading>
           <p>
-            These terms are governed by the laws of Ontario and the federal laws of Canada that
+            These terms are governed by the laws of British Columbia and the federal laws of Canada that
             apply there. If you are a consumer living elsewhere, you also keep any protections
             the laws of your home country or province give you.
           </p>
@@ -401,7 +403,7 @@ export function PoliciesPage() {
             box at checkout. Signing up is never a condition of purchase.
           </p>
           <ul className="space-y-1">
-            <li>Who sends them: {businessDetails.tradeName}, Toronto, Ontario, Canada.</li>
+            <li>Who sends them: {businessDetails.tradeName}, Vancouver, British Columbia, Canada.</li>
             <li>How often: message frequency varies.</li>
             <li>How texts are sent: they may be sent using automated technology, from a toll-free number.</li>
             <li>Cost: message and data rates may apply to texts, depending on your mobile plan.</li>
