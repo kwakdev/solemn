@@ -20,7 +20,11 @@ async function postSignup(body) {
     body: JSON.stringify(body),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || FAILED);
+  if (!response.ok) {
+    // The reason code helps the store owner see why a signup failed.
+    if (result.code) console.warn(`Signup failed (${result.code})`);
+    throw new Error(result.error || FAILED);
+  }
 }
 
 function ConsentBox({ checked, onChange, children }) {

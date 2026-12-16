@@ -42,6 +42,15 @@ function isConfigured(env = process.env) {
   );
 }
 
+// Carries a short, non-secret reason code back to the browser (and the
+// Vercel logs) so a failed signup can be diagnosed without server access.
+class SignupError extends Error {
+  constructor(code, detail) {
+    super(`${code}: ${detail}`);
+    this.code = code;
+  }
+}
+
 // Tokens from the client credentials grant last 24 hours; keep one per warm
 // function instance and refresh it a few minutes early.
 let cachedToken = null;
@@ -65,7 +74,16 @@ async function accessToken(domain) {
     signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) {
-    throw new Error(`Shopify token request failed: ${response.status} ${(await response.text()).slice(0, 200)}`);
+    const text = (await response.text()).slice(0, 300);
+    let reason;
+    try {
+      reason = JSON.parse(text).error || "";
+    } catch {
+      // Shopify sometimes answers with an HTML page titled "Oauth error <reason>".
+      reason = text.match(/Oauth error ([a-z_]+)/i)?.[1]?.toLowerCase() || "";
+    }
+    const safeReason = /^[a-z_]{1,40}$/.test(reason) ? `:${reason}` : "";
+    throw new SignupError(`shopify_auth_${response.status}${safeReason}`, text);
   }
   const { access_token: value, expires_in: expiresIn = 86_399 } = await response.json();
   cachedToken = { value, expiresAt: Date.now() + (expiresIn - 300) * 1000 };
@@ -81,7 +99,9 @@ async function adminGraphql(domain, token, query, variables) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result.errors?.length) {
-    throw new Error(`Shopify Admin API error: ${response.status} ${JSON.stringify(result.errors || "").slice(0, 300)}`);
+    const detail = JSON.stringify(result.errors || "").slice(0, 400);
+    const denied = response.status === 401 || response.status === 403 || /ACCESS_DENIED|access denied|not approved/i.test(detail);
+    throw new SignupError(denied ? "shopify_access_denied" : `shopify_api_${response.status}`, detail);
   }
   return result.data;
 }
@@ -89,7 +109,7 @@ async function adminGraphql(domain, token, query, variables) {
 function throwOnUserErrors(payload, what) {
   const errors = payload?.userErrors || [];
   if (errors.length) {
-    throw new Error(`${what}: ${errors.map((e) => e.message).join("; ").slice(0, 300)}`);
+    throw new SignupError("shopify_rejected", `${what}: ${errors.map((e) => e.message).join("; ").slice(0, 300)}`);
   }
 }
 
@@ -210,7 +230,8 @@ export async function POST(request) {
     await subscribe({ email, phone });
   } catch (err) {
     console.error(`Shopify signup failed: ${err?.message || err?.name || "Error"}`);
-    return reply(502, { error: FAILED });
+    const code = err instanceof SignupError ? err.code : "shopify_unreachable";
+    return reply(502, { error: FAILED, code });
   }
 
   return reply(200, { ok: true });

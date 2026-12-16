@@ -120,6 +120,31 @@ test("reports a friendly error when Shopify fails", async () => {
   try {
     const response = await POST(request({ emailConsent: true, email: "a@example.com" }));
     assert.equal(response.status, 502);
+    assert.equal((await response.json()).code, "shopify_auth_401");
+  } finally {
+    console.error = original;
+  }
+});
+
+test("names the reason when Shopify refuses the app", async () => {
+  configure();
+  const original = console.error;
+  console.error = () => {};
+  try {
+    globalThis.fetch = async () => Response.json({ error: "shop_not_permitted" }, { status: 400 });
+    let response = await POST(request({ emailConsent: true, email: "a@example.com" }));
+    assert.equal((await response.json()).code, "shopify_auth_400:shop_not_permitted");
+
+    globalThis.fetch = async () => new Response("<html><title>400 - Oauth error app_not_installed</title></html>", { status: 400 });
+    response = await POST(request({ emailConsent: true, email: "a@example.com" }));
+    assert.equal((await response.json()).code, "shopify_auth_400:app_not_installed");
+
+    resetTokenCache();
+    globalThis.fetch = async (url) => url.endsWith("/access_token")
+      ? Response.json({ access_token: "tok", expires_in: 86399 })
+      : Response.json({ errors: [{ message: "Access denied for customers field.", extensions: { code: "ACCESS_DENIED" } }] });
+    response = await POST(request({ emailConsent: true, email: "a@example.com" }));
+    assert.equal((await response.json()).code, "shopify_access_denied");
   } finally {
     console.error = original;
   }
