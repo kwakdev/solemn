@@ -75,7 +75,7 @@ async function accessToken(domain) {
   });
   if (!response.ok) {
     const text = (await response.text()).slice(0, 300);
-    let reason = "";
+    let reason;
     try {
       reason = JSON.parse(text).error || "";
     } catch {
