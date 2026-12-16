@@ -35,12 +35,15 @@ const emptyProduct = {
 
 const liveShopifyStock = Boolean(import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN?.trim());
 
-// "collection" is the stored value for Shop All; it keeps its old name so
-// existing products and the Firestore rules keep working.
 const placementLabels = {
   new_arrivals: "New Arrivals",
   collection: "Shop All",
+  memories: "Memories",
 };
+
+// Sections offered in the Store section dropdown. Memories is no longer
+// offered, but a product already in it still shows it so saving doesn't move it.
+const dropdownPlacements = ["new_arrivals", "collection"];
 
 function slugify(value) {
   return value
@@ -432,9 +435,12 @@ function AdminDashboard({ user, onSignOut }) {
                 }
                 className="w-full border border-[#0F4C81]/70 bg-white px-4 py-3 focus:border-[#0F4C81]"
               >
-                {Object.entries(placementLabels).map(([value, label]) => (
+                {[
+                  ...dropdownPlacements,
+                  ...(dropdownPlacements.includes(draft.placement) ? [] : [draft.placement]),
+                ].map((value) => (
                   <option key={value} value={value}>
-                    {label}
+                    {placementLabels[value] ?? value}
                   </option>
                 ))}
               </select>

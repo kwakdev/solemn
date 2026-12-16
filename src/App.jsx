@@ -28,6 +28,8 @@ const PAGE_TITLES = {
   "/": "Solemn Memory",
   "/shop": "New Arrivals | Solemn Memory",
   "/shop-all": "Shop All | Solemn Memory",
+  "/collection": "Collection | Solemn Memory",
+  "/memories": "Memories | Solemn Memory",
   "/about": "About | Solemn Memory",
   "/policies": "Policies | Solemn Memory",
   "/cart": "Your cart | Solemn Memory",
@@ -289,9 +291,35 @@ export default function App() {
           element={null}
         />
 
-        {/* Old section pages: Collection is now Shop All, and Memories was folded into it. */}
-        <Route path="/collection" element={<Navigate to="/shop-all" replace />} />
-        <Route path="/memories" element={<Navigate to="/shop-all" replace />} />
+        <Route
+          path="/collection"
+          element={
+            <ShopPage
+              loading={catalogLoading}
+              title="Collection"
+              products={catalogProducts.filter(
+                (product) =>
+                  product.placement ===
+                  "collection",
+              )}
+            />
+          }
+        />
+
+        <Route
+          path="/memories"
+          element={
+            <ShopPage
+              loading={catalogLoading}
+              title="Memories"
+              products={catalogProducts.filter(
+                (product) =>
+                  product.placement ===
+                  "memories",
+              )}
+            />
+          }
+        />
 
         <Route
           path="/about"

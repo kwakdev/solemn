@@ -45,7 +45,7 @@ export function databaseRowToProduct(row) {
     salePriceCents,
     regularPrice: formatCents(priceCents),
     regularPriceValue: priceCents / 100,
-    placement: normalizePlacement(row.placement),
+    placement: row.placement,
     description: Array.isArray(row.description) ? row.description.filter((line) => typeof line === "string") : [],
     sizes,
     images,
@@ -56,14 +56,6 @@ export function databaseRowToProduct(row) {
   };
 }
 
-// Store sections. "collection" is shown as Shop All. The retired "memories"
-// section (and anything unknown) is read as Shop All so older products keep a home.
-export const PLACEMENTS = ["new_arrivals", "collection"];
-
-export function normalizePlacement(placement) {
-  return PLACEMENTS.includes(placement) ? placement : "collection";
-}
-
 export function productToDatabaseRow(product) {
   validateProductPricing(product.priceCents, product.salePriceCents);
   const name = String(product.name ?? "").trim();
@@ -72,7 +64,7 @@ export function productToDatabaseRow(product) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 160) {
     throw new Error("Enter a product URL using lowercase letters, numbers, and hyphens (up to 160 characters).");
   }
-  if (!PLACEMENTS.includes(product.placement)) throw new Error("Choose a valid product placement.");
+  if (!["new_arrivals", "collection", "memories"].includes(product.placement)) throw new Error("Choose a valid product placement.");
   if (!Array.isArray(product.sizes) || product.sizes.length > 50) throw new Error("Add no more than 50 sizes.");
   const labels = new Set();
   const sizes = product.sizes.map((size) => {
