@@ -79,7 +79,8 @@ async function accessToken(domain) {
     try {
       reason = JSON.parse(text).error || "";
     } catch {
-      // Not JSON; keep the status only.
+      // Shopify sometimes answers with an HTML page titled "Oauth error <reason>".
+      reason = text.match(/Oauth error ([a-z_]+)/i)?.[1]?.toLowerCase() || "";
     }
     const safeReason = /^[a-z_]{1,40}$/.test(reason) ? `:${reason}` : "";
     throw new SignupError(`shopify_auth_${response.status}${safeReason}`, text);

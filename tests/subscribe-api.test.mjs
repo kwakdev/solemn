@@ -135,6 +135,10 @@ test("names the reason when Shopify refuses the app", async () => {
     let response = await POST(request({ emailConsent: true, email: "a@example.com" }));
     assert.equal((await response.json()).code, "shopify_auth_400:shop_not_permitted");
 
+    globalThis.fetch = async () => new Response("<html><title>400 - Oauth error app_not_installed</title></html>", { status: 400 });
+    response = await POST(request({ emailConsent: true, email: "a@example.com" }));
+    assert.equal((await response.json()).code, "shopify_auth_400:app_not_installed");
+
     resetTokenCache();
     globalThis.fetch = async (url) => url.endsWith("/access_token")
       ? Response.json({ access_token: "tok", expires_in: 86399 })
