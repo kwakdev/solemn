@@ -53,3 +53,11 @@ test("product images must be https or same-site paths", () => {
   const product = databaseRowToProduct({ id: "x", slug: "x", name: "X", price_cents: 100, sizes: [], images: ["javascript:alert(1)", "/ok.png"] });
   assert.deepEqual(product.images, ["/ok.png"]);
 });
+
+test("retired Memories products are read as Shop All and can no longer be saved there", () => {
+  const row = productToDatabaseRow({ ...product, placement: "collection" });
+  assert.equal(databaseRowToProduct({ ...row, placement: "memories" }).placement, "collection");
+  assert.equal(databaseRowToProduct(row).placement, "collection");
+  assert.equal(databaseRowToProduct({ ...row, placement: "new_arrivals" }).placement, "new_arrivals");
+  assert.throws(() => productToDatabaseRow({ ...product, placement: "memories" }), /placement/);
+});

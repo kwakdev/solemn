@@ -35,10 +35,11 @@ const emptyProduct = {
 
 const liveShopifyStock = Boolean(import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN?.trim());
 
+// "collection" is the stored value for Shop All; it keeps its old name so
+// existing products and the Firestore rules keep working.
 const placementLabels = {
   new_arrivals: "New Arrivals",
-  collection: "Collection",
-  memories: "Memories",
+  collection: "Shop All",
 };
 
 function slugify(value) {
