@@ -20,7 +20,6 @@ export const COUNTRIES = [
   { code: "IN", name: "India", currency: "INR" },
   { code: "ID", name: "Indonesia", currency: "IDR" },
   { code: "IE", name: "Ireland", currency: "EUR" },
-  { code: "IL", name: "Israel", currency: "ILS" },
   { code: "IT", name: "Italy", currency: "EUR" },
   { code: "JP", name: "Japan", currency: "JPY" },
   { code: "MY", name: "Malaysia", currency: "MYR" },
