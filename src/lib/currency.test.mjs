@@ -32,3 +32,8 @@ test("falls back to CAD when a rate is missing or bad", () => {
   assert.equal(formatConverted(45, "USD", { USD: 0 }), "$45.00 CAD");
   assert.equal(formatConverted(45, "USD", null), "$45.00 CAD");
 });
+
+test("Israel is not offered, so Israeli visitors keep the CAD default", () => {
+  assert.equal(findCountry("IL"), null);
+  assert.ok(!COUNTRIES.some((country) => country.currency === "ILS"));
+});
