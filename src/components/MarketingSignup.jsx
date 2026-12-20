@@ -147,7 +147,9 @@ export default function MarketingSignup({ className = "" }) {
 
   const termsLinks = (
     <p className="m-0 mt-4 text-xs leading-5">
-      Sent by Solemn Memory. See our{" "}
+      Sent by Solemn Memory.
+      <br />
+      See our{" "}
       <Link to="/policies#marketing" className="underline underline-offset-2">marketing terms</Link>,{" "}
       <Link to="/policies#privacy" className="underline underline-offset-2">privacy policy</Link> and{" "}
       <Link to="/policies#contact" className="underline underline-offset-2">contact details</Link>.
