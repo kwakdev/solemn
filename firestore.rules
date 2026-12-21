@@ -37,6 +37,26 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/productSlugs/$(request.resource.data.slug)).data.productId == productId;
       allow delete: if isAdmin();
     }
+    // Announcement bar: anyone may read it, only admins may change it.
+    // Rules cannot loop, so check each of the (at most 10) message slots.
+    function okMessage(messages, i) {
+      return messages.size() <= i
+        || (messages[i] is string && messages[i].size() > 0 && messages[i].size() <= 140);
+    }
+    function validAnnouncement() {
+      let a = request.resource.data;
+      return a.keys().hasOnly(['enabled', 'messages', 'updated_at'])
+        && a.enabled is bool
+        && a.messages is list && a.messages.size() <= 10
+        && okMessage(a.messages, 0) && okMessage(a.messages, 1) && okMessage(a.messages, 2) && okMessage(a.messages, 3)
+        && okMessage(a.messages, 4) && okMessage(a.messages, 5) && okMessage(a.messages, 6) && okMessage(a.messages, 7)
+        && okMessage(a.messages, 8) && okMessage(a.messages, 9)
+        && a.updated_at == request.time;
+    }
+    match /siteSettings/announcement {
+      allow read: if true;
+      allow create, update: if isAdmin() && validAnnouncement();
+    }
     match /productSlugs/{slug} {
       allow read: if isAdmin();
       allow create, update: if isAdmin()

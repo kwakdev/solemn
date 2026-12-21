@@ -163,7 +163,7 @@ function ProductPageDetails({
           name={product.name}
         />
 
-        <aside className="lg:sticky lg:top-[calc(3vh+7rem)] lg:self-start">
+        <aside className="lg:sticky lg:top-[calc(3vh+7rem+var(--announcement-h,0px))] lg:self-start">
           <NavLink
             to="/shop"
             className="mb-8 inline-block text-sm text-[#0F4C81]/80 no-underline transition-opacity hover:opacity-50"
