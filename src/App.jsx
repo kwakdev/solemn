@@ -8,7 +8,6 @@ import { cacheAnnouncement, loadCachedAnnouncement, normalizeAnnouncement, visib
 import { loadSavedCart, saveCart } from "./lib/cart-storage";
 import { loadStorefrontProducts, normalizeCatalogProduct } from "./lib/catalog";
 import { cartItemKey, isShopifyVariantId, resolveCart } from "./lib/checkout";
-import { loadFirebaseAnnouncement } from "./lib/firebase";
 import { isFirebaseConfigured } from "./lib/firebase-config";
 import AboutPage from "./pages/AboutPage";
 import CartPage from "./pages/CartPage";
@@ -39,6 +38,13 @@ const PAGE_TITLES = {
   "/admin": "Admin | Solemn Memory",
 };
 
+// Firestore loads in its own chunk (as the catalog does), off the first paint.
+async function loadAnnouncementFromFirebase() {
+  if (!isFirebaseConfigured) return null;
+  const { loadFirebaseAnnouncement } = await import("./lib/firebase");
+  return loadFirebaseAnnouncement();
+}
+
 export default function App() {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
@@ -60,7 +66,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     async function loadAnnouncement(event) {
-      const next = event?.detail ?? (await loadFirebaseAnnouncement().catch(() => null));
+      const next = event?.detail ?? (await loadAnnouncementFromFirebase().catch(() => null));
       if (cancelled || !next) return;
       const clean = normalizeAnnouncement(next);
       cacheAnnouncement(clean);
