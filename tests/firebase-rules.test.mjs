@@ -87,3 +87,21 @@ test("photo uploads require admin identity, permitted image type and size", { sk
   await assertSucceeds(uploadBytes(ref(admin, "product-images/photo-admin/image.png"), png, { contentType: "image/png" }));
   await assertSucceeds(getBytes(ref(anonymous, "product-images/photo-admin/image.png")));
 });
+
+test("anyone can read the announcement bar, only admins can change it with valid messages", { skip: !enabled }, async () => {
+  const announcement = (extra = {}) => ({ enabled: true, messages: ["Free shipping on Canadian orders"], updated_at: serverTimestamp(), ...extra });
+  const admin = environment.authenticatedContext("announcement-admin", { admin: true }).firestore();
+  const target = (database) => doc(database, "siteSettings", "announcement");
+  await assertSucceeds(setDoc(target(admin), announcement()));
+  await assertSucceeds(getDoc(target(environment.unauthenticatedContext().firestore())));
+  for (const context of [environment.unauthenticatedContext(), environment.authenticatedContext("customer")]) {
+    await assertFails(setDoc(target(context.firestore()), announcement()));
+  }
+  await assertSucceeds(setDoc(target(admin), announcement({ enabled: false, messages: [] })));
+  await assertFails(setDoc(target(admin), announcement({ messages: ["x".repeat(141)] })));
+  await assertFails(setDoc(target(admin), announcement({ messages: [""] })));
+  await assertFails(setDoc(target(admin), announcement({ messages: Array.from({ length: 11 }, () => "m") })));
+  await assertFails(setDoc(target(admin), announcement({ enabled: "yes" })));
+  await assertFails(setDoc(target(admin), announcement({ link: "https://example.com" })));
+  await assertFails(setDoc(doc(admin, "siteSettings", "other"), announcement()));
+});

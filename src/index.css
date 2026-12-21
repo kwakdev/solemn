@@ -19,12 +19,12 @@ body,
 
 /* Keep elements reached by keyboard or in-page links clear of the fixed white header band. */
 html {
-  scroll-padding-top: 6rem;
+  scroll-padding-top: calc(6rem + var(--announcement-h, 0px));
 }
 
 @media (min-width: 640px) {
   html {
-    scroll-padding-top: calc(3vh + 7rem);
+    scroll-padding-top: calc(3vh + 7rem + var(--announcement-h, 0px));
   }
 }
 
@@ -95,4 +95,28 @@ a {
 
 .product-information[open] .product-information-toggle::before {
   content: "−";
+}
+
+/* Scrolling announcement bar (AnnouncementBar.jsx). */
+@keyframes announcement-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.announcement-track {
+  animation: announcement-scroll linear infinite;
+}
+
+.announcement-marquee:hover .announcement-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track {
+    animation: none;
+  }
 }

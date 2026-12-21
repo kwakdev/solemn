@@ -5,6 +5,7 @@ import {
   useState,
 } from "react";
 import { NavLink } from "react-router-dom";
+import AnnouncementEditor from "./components/AnnouncementEditor";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut as signOutFirebase } from "firebase/auth";
 import {
   deleteFirebaseProduct,
@@ -366,6 +367,8 @@ function AdminDashboard({ user, onSignOut }) {
         </div>
       </div>
 
+      <AnnouncementEditor />
+
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
         <form onSubmit={saveProduct} className="space-y-9">
           <div className="flex items-center justify-between gap-4">
@@ -672,7 +675,7 @@ function AdminDashboard({ user, onSignOut }) {
           </div>
         </form>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside className="lg:sticky lg:top-[calc(7rem+var(--announcement-h,0px))] lg:self-start">
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl">Catalog</h2>

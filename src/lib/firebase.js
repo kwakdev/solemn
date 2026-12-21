@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { collection, connectFirestoreEmulator, getDocsFromServer, getFirestore } from "firebase/firestore";
+import { collection, connectFirestoreEmulator, doc, getDocFromServer, getDocsFromServer, getFirestore } from "firebase/firestore";
+import { normalizeAnnouncement } from "./announcement.js";
 import { databaseRowToProduct } from "./product-model.js";
 import { firebaseConfig, isFirebaseConfigured, useFirebaseEmulators } from "./firebase-config.js";
 
@@ -25,4 +26,11 @@ export async function loadFirebaseProducts() {
   const snapshot = await getDocsFromServer(collection(database, "products"));
   return snapshot.docs.map((entry) => databaseRowToProduct({ ...entry.data(), id: entry.id }))
     .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
+}
+
+// The announcement bar's settings. A missing document means the defaults.
+export async function loadFirebaseAnnouncement() {
+  if (!database) return null;
+  const snapshot = await getDocFromServer(doc(database, "siteSettings", "announcement"));
+  return normalizeAnnouncement(snapshot.exists() ? snapshot.data() : undefined);
 }

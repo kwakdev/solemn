@@ -1,11 +1,12 @@
 import { connectAuthEmulator, getAuth, getIdTokenResult } from "firebase/auth";
-import { collection, doc, getDocsFromServer, limit, query, runTransaction, serverTimestamp, where } from "firebase/firestore";
+import { collection, doc, getDocsFromServer, limit, query, runTransaction, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { connectStorageEmulator, getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 import { app, database } from "./firebase.js";
 import { useFirebaseEmulators } from "./firebase-config.js";
 import { databaseRowToProduct, productToDatabaseRow } from "./product-model.js";
+import { normalizeAnnouncement } from "./announcement.js";
 
-export { loadFirebaseProducts } from "./firebase.js";
+export { loadFirebaseAnnouncement, loadFirebaseProducts } from "./firebase.js";
 export { validateProductPricing } from "./product-model.js";
 
 export const auth = app ? getAuth(app) : null;
@@ -81,4 +82,11 @@ export async function uploadFirebaseProductImage(file, userId) {
   const imageRef = ref(storage, `product-images/${userId}/${crypto.randomUUID()}.${extension}`);
   await uploadBytes(imageRef, file, { cacheControl: "public,max-age=31536000", contentType: file.type });
   return getDownloadURL(imageRef);
+}
+
+export async function saveFirebaseAnnouncement(announcement) {
+  requireFirebase();
+  const { enabled, messages } = normalizeAnnouncement(announcement);
+  await setDoc(doc(database, "siteSettings", "announcement"), { enabled, messages, updated_at: serverTimestamp() });
+  return { enabled, messages };
 }

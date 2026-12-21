@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import AnnouncementBar from "./components/AnnouncementBar";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import { PoliciesPage } from "./StoreInformation";
+import { cacheAnnouncement, loadCachedAnnouncement, normalizeAnnouncement, visibleMessages } from "./lib/announcement";
 import { loadSavedCart, saveCart } from "./lib/cart-storage";
 import { loadStorefrontProducts, normalizeCatalogProduct } from "./lib/catalog";
 import { cartItemKey, isShopifyVariantId, resolveCart } from "./lib/checkout";
+import { loadFirebaseAnnouncement } from "./lib/firebase";
 import { isFirebaseConfigured } from "./lib/firebase-config";
 import AboutPage from "./pages/AboutPage";
 import CartPage from "./pages/CartPage";
@@ -49,6 +52,27 @@ export default function App() {
   const [catalogProducts, setCatalogProducts] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(isFirebaseConfigured);
   const catalogLoadedAt = useRef(0);
+  // Show the last announcement seen (or the defaults) at once, then whatever
+  // Firestore holds. If Firestore can't be read, the bar keeps what it shows.
+  const [announcement, setAnnouncement] = useState(() => loadCachedAnnouncement() ?? normalizeAnnouncement());
+  const announcementMessages = visibleMessages(announcement);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadAnnouncement(event) {
+      const next = event?.detail ?? (await loadFirebaseAnnouncement().catch(() => null));
+      if (cancelled || !next) return;
+      const clean = normalizeAnnouncement(next);
+      cacheAnnouncement(clean);
+      setAnnouncement(clean);
+    }
+    loadAnnouncement();
+    window.addEventListener("solemn-announcement-updated", loadAnnouncement);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("solemn-announcement-updated", loadAnnouncement);
+    };
+  }, []);
 
   useEffect(() => {
     saveCart(cartItems);
@@ -241,7 +265,11 @@ export default function App() {
         setIsMenuOpen={setIsMenuOpen}
       />
 
+      {announcementMessages.length > 0 && <AnnouncementBar messages={announcementMessages} />}
+
       <main id="main-content" ref={mainRef} tabIndex={-1} className="outline-none">
+        {/* Keeps page content clear of the announcement bar. */}
+        <div aria-hidden="true" className="h-[var(--announcement-h,0px)]" />
       <Routes>
         <Route
           path="/"

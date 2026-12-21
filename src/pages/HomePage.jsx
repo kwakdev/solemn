@@ -36,7 +36,7 @@ export default function HomePage({ isMenuOpen }) {
             playsInline
             preload="metadata"
             aria-hidden="true"
-            className={`h-[calc(100dvh-5rem)] w-full origin-center object-contain transition-[transform,filter,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none motion-reduce:transition-none sm:h-[calc(97vh-8rem)] ${
+            className={`h-[calc(100dvh-5rem-var(--announcement-h,0px))] w-full origin-center object-contain transition-[transform,filter,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transform-none motion-reduce:transition-none sm:h-[calc(97vh-8rem-var(--announcement-h,0px))] ${
               isMenuOpen
                 ? "scale-[0.82] blur-[1px] opacity-55"
                 : "scale-100 blur-0 opacity-100"
