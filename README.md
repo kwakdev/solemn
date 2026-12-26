@@ -39,7 +39,8 @@ Shopify cart permalinks, with the variant IDs entered in the product admin.
    change. Append `--revoke` to remove admin access; existing ID tokens can
    remain valid for up to an hour. See [Firebase custom claims](https://firebase.google.com/docs/auth/admin/custom-claims).
 7. Set the same `VITE_` configuration in the hosting provider's environment
-   settings and rebuild/redeploy. Visit `/admin` and sign in.
+   settings and rebuild/redeploy. Visit `/admin` and sign in. The
+   storefront has no link to it, so bookmark the address.
 
 Firebase web configuration is intended for the browser. Service-account keys,
 Admin SDK credentials, and other private credentials must never be placed in a
