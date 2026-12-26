@@ -6,7 +6,7 @@ import { useFirebaseEmulators } from "./firebase-config.js";
 import { databaseRowToProduct, productToDatabaseRow } from "./product-model.js";
 import { normalizeAnnouncement } from "./announcement.js";
 
-export { loadFirebaseAnnouncement, loadFirebaseProducts } from "./firebase.js";
+export { loadFirebaseAnnouncement, loadFirebaseEarlyAccess, loadFirebaseProducts } from "./firebase.js";
 export { validateProductPricing } from "./product-model.js";
 
 export const auth = app ? getAuth(app) : null;
@@ -89,4 +89,10 @@ export async function saveFirebaseAnnouncement(announcement) {
   const { enabled, messages } = normalizeAnnouncement(announcement);
   await setDoc(doc(database, "siteSettings", "announcement"), { enabled, messages, updated_at: serverTimestamp() });
   return { enabled, messages };
+}
+
+export async function saveFirebaseEarlyAccess(enabled) {
+  requireFirebase();
+  await setDoc(doc(database, "siteSettings", "earlyAccess"), { enabled, updated_at: serverTimestamp() });
+  return { enabled };
 }

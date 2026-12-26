@@ -105,3 +105,17 @@ test("anyone can read the announcement bar, only admins can change it with valid
   await assertFails(setDoc(target(admin), announcement({ link: "https://example.com" })));
   await assertFails(setDoc(doc(admin, "siteSettings", "other"), announcement()));
 });
+
+test("anyone can read the early-access switch, only admins can flip it", { skip: !enabled }, async () => {
+  const setting = (extra = {}) => ({ enabled: false, updated_at: serverTimestamp(), ...extra });
+  const admin = environment.authenticatedContext("wall-admin", { admin: true }).firestore();
+  const target = (database) => doc(database, "siteSettings", "earlyAccess");
+  await assertSucceeds(getDoc(target(environment.unauthenticatedContext().firestore())));
+  await assertSucceeds(setDoc(target(admin), setting()));
+  await assertSucceeds(setDoc(target(admin), setting({ enabled: true })));
+  for (const context of [environment.unauthenticatedContext(), environment.authenticatedContext("customer")]) {
+    await assertFails(setDoc(target(context.firestore()), setting()));
+  }
+  await assertFails(setDoc(target(admin), setting({ enabled: "no" })));
+  await assertFails(setDoc(target(admin), setting({ code: "1234" })));
+});

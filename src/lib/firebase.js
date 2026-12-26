@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { collection, connectFirestoreEmulator, doc, getDocFromServer, getDocsFromServer, getFirestore } from "firebase/firestore";
 import { normalizeAnnouncement } from "./announcement.js";
+import { normalizeEarlyAccess } from "./early-access.js";
 import { databaseRowToProduct } from "./product-model.js";
 import { firebaseConfig, isFirebaseConfigured, useFirebaseEmulators } from "./firebase-config.js";
 
@@ -33,4 +34,11 @@ export async function loadFirebaseAnnouncement() {
   if (!database) return null;
   const snapshot = await getDocFromServer(doc(database, "siteSettings", "announcement"));
   return normalizeAnnouncement(snapshot.exists() ? snapshot.data() : undefined);
+}
+
+// Whether the early-access code screen is on. A missing document means it is.
+export async function loadFirebaseEarlyAccess() {
+  if (!database) return null;
+  const snapshot = await getDocFromServer(doc(database, "siteSettings", "earlyAccess"));
+  return normalizeEarlyAccess(snapshot.exists() ? snapshot.data() : undefined);
 }

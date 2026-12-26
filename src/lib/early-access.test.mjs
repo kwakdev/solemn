@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkCode, EARLY_ACCESS_HASH, hashCode, hasEarlyAccess, isOpenPath, rememberEarlyAccess } from "./early-access.js";
+import {
+  cacheWall,
+  checkCode,
+  EARLY_ACCESS_HASH,
+  hashCode,
+  hasEarlyAccess,
+  isOpenPath,
+  loadCachedWall,
+  normalizeEarlyAccess,
+  rememberEarlyAccess,
+} from "./early-access.js";
 
 function memoryStorage() {
   const values = new Map();
@@ -46,4 +56,22 @@ test("admin and policies stay open", () => {
   assert.equal(isOpenPath("/shop"), false);
   assert.equal(isOpenPath("/administrator"), false);
   assert.equal(isOpenPath("/cart"), false);
+});
+
+test("only an explicit off takes the wall down", () => {
+  assert.deepEqual(normalizeEarlyAccess({ enabled: false }), { enabled: false });
+  for (const data of [undefined, null, {}, { enabled: "false" }, { enabled: true }]) {
+    assert.deepEqual(normalizeEarlyAccess(data), { enabled: true });
+  }
+});
+
+test("remembers the last wall setting and ignores junk", () => {
+  const storage = memoryStorage();
+  assert.equal(loadCachedWall(storage), null);
+  cacheWall("off", storage);
+  assert.equal(loadCachedWall(storage), "off");
+  cacheWall("on", storage);
+  assert.equal(loadCachedWall(storage), "on");
+  storage.setItem("solemn-early-access-wall", "maybe");
+  assert.equal(loadCachedWall(storage), null);
 });

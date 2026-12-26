@@ -57,6 +57,14 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && validAnnouncement();
     }
+    // Early-access code screen: the storefront reads the switch, admins flip it.
+    match /siteSettings/earlyAccess {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['enabled', 'updated_at'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.updated_at == request.time;
+    }
     match /productSlugs/{slug} {
       allow read: if isAdmin();
       allow create, update: if isAdmin()

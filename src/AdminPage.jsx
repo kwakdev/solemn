@@ -6,6 +6,7 @@ import {
 } from "react";
 import { NavLink } from "react-router-dom";
 import AnnouncementEditor from "./components/AnnouncementEditor";
+import EarlyAccessSwitch from "./components/EarlyAccessSwitch";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut as signOutFirebase } from "firebase/auth";
 import {
   deleteFirebaseProduct,
@@ -366,6 +367,8 @@ function AdminDashboard({ user, onSignOut }) {
           </button>
         </div>
       </div>
+
+      <EarlyAccessSwitch />
 
       <AnnouncementEditor />
 
