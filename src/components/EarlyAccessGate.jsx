@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { useLocation } from "react-router-dom";
 import MarketingSignup from "./MarketingSignup";
 import PoliciesCornerLink from "./PoliciesCornerLink";
@@ -12,6 +13,7 @@ import {
   rememberEarlyAccess,
 } from "../lib/early-access";
 import { isFirebaseConfigured } from "../lib/firebase-config";
+import { HOME_POSTER } from "../lib/home-video";
 
 function EarlyAccessScreen({ onUnlock }) {
   const [code, setCode] = useState("");
@@ -130,6 +132,10 @@ export default function EarlyAccessGate({ children }) {
 
   if (unlocked || wall === "off" || isOpenPath(pathname)) return children;
   // Blank rather than flashing a code screen that may be switched off.
-  if (wall === "loading") return <div aria-busy="true" className="min-h-[100dvh] bg-white" />;
+  if (wall === "loading") {
+    // Fetch the home page picture meanwhile, so it shows as soon as this ends.
+    if (pathname === "/") preload(HOME_POSTER, { as: "image" });
+    return <div aria-busy="true" className="min-h-[100dvh] bg-white" />;
+  }
   return <EarlyAccessScreen onUnlock={() => setUnlocked(true)} />;
 }
