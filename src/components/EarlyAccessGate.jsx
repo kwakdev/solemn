@@ -13,7 +13,7 @@ import {
   rememberEarlyAccess,
 } from "../lib/early-access";
 import { isFirebaseConfigured } from "../lib/firebase-config";
-import { HOME_POSTER } from "../lib/home-video";
+import { HOME_DRAWING, REDUCED_MOTION } from "../lib/home-drawing";
 
 function EarlyAccessScreen({ onUnlock }) {
   const [code, setCode] = useState("");
@@ -133,8 +133,10 @@ export default function EarlyAccessGate({ children }) {
   if (unlocked || wall === "off" || isOpenPath(pathname)) return children;
   // Blank rather than flashing a code screen that may be switched off.
   if (wall === "loading") {
-    // Fetch the home page picture meanwhile, so it shows as soon as this ends.
-    if (pathname === "/") preload(HOME_POSTER, { as: "image" });
+    // Fetch the home page drawing meanwhile, so it shows as soon as this ends.
+    if (pathname === "/" && !window.matchMedia?.(REDUCED_MOTION).matches) {
+      preload(HOME_DRAWING, { as: "image", fetchPriority: "high" });
+    }
     return <div aria-busy="true" className="min-h-[100dvh] bg-white" />;
   }
   return <EarlyAccessScreen onUnlock={() => setUnlocked(true)} />;
