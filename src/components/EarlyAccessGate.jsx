@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import MarketingSignup from "./MarketingSignup";
 import PoliciesCornerLink from "./PoliciesCornerLink";
-import { checkCode, hasEarlyAccess, isOpenPath, rememberEarlyAccess } from "../lib/early-access";
+import {
+  cacheWall,
+  checkCode,
+  EARLY_ACCESS_EVENT,
+  hasEarlyAccess,
+  isOpenPath,
+  loadCachedWall,
+  rememberEarlyAccess,
+} from "../lib/early-access";
+import { isFirebaseConfigured } from "../lib/firebase-config";
 
 function EarlyAccessScreen({ onUnlock }) {
   const [code, setCode] = useState("");
@@ -76,12 +85,51 @@ function EarlyAccessScreen({ onUnlock }) {
   );
 }
 
-// Shows the early-access screen in place of the store until the visitor enters
-// the code once; the browser then remembers it.
+// How long a first visit waits for the setting before showing the code screen.
+const SETTING_TIMEOUT_MS = 4000;
+
+// Firestore loads in its own chunk, off the first paint.
+async function loadWall() {
+  if (!isFirebaseConfigured) return null;
+  const { loadFirebaseEarlyAccess } = await import("../lib/firebase");
+  return loadFirebaseEarlyAccess();
+}
+
+// While the admin has the wall on, shows the early-access screen in place of
+// the store until the visitor enters the code once; the browser then remembers
+// it. If the setting can't be read, the last one seen applies, else it's on.
 export default function EarlyAccessGate({ children }) {
   const { pathname } = useLocation();
   const [unlocked, setUnlocked] = useState(hasEarlyAccess);
+  const [wall, setWall] = useState(() => loadCachedWall() ?? (isFirebaseConfigured ? "loading" : "on"));
 
-  if (unlocked || isOpenPath(pathname)) return children;
+  useEffect(() => {
+    let cancelled = false;
+    function apply(setting) {
+      if (cancelled) return;
+      const next = setting.enabled ? "on" : "off";
+      cacheWall(next);
+      setWall(next);
+    }
+    const stopWaiting = () => {
+      if (!cancelled) setWall((current) => (current === "loading" ? "on" : current));
+    };
+    const onUpdated = (event) => apply(event.detail);
+
+    const timer = setTimeout(stopWaiting, SETTING_TIMEOUT_MS);
+    loadWall()
+      .then((setting) => (setting ? apply(setting) : stopWaiting()))
+      .catch(stopWaiting);
+    window.addEventListener(EARLY_ACCESS_EVENT, onUpdated);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      window.removeEventListener(EARLY_ACCESS_EVENT, onUpdated);
+    };
+  }, []);
+
+  if (unlocked || wall === "off" || isOpenPath(pathname)) return children;
+  // Blank rather than flashing a code screen that may be switched off.
+  if (wall === "loading") return <div aria-busy="true" className="min-h-[100dvh] bg-white" />;
   return <EarlyAccessScreen onUnlock={() => setUnlocked(true)} />;
 }
