@@ -65,6 +65,14 @@ service cloud.firestore {
         && request.resource.data.enabled is bool
         && request.resource.data.updated_at == request.time;
     }
+    // Order of products on the store: anyone may read it, only admins may change it.
+    match /siteSettings/productOrder {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['ids', 'updated_at'])
+        && request.resource.data.ids is list && request.resource.data.ids.size() <= 1000
+        && request.resource.data.updated_at == request.time;
+    }
     match /productSlugs/{slug} {
       allow read: if isAdmin();
       allow create, update: if isAdmin()
