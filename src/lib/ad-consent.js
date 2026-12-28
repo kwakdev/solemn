@@ -1,5 +1,6 @@
-// The visitor's answer to the cookie banner. Nothing from Meta loads until it
-// is "granted"; see meta-pixel.js.
+// Whether this visitor allows advertising cookies. They are on unless the
+// visitor turned them off on /policies#cookies or their browser opts out;
+// meta-pixel.js loads nothing from Meta while they are off.
 
 const STORAGE_KEY = "solemn-ad-consent";
 const listeners = new Set();
@@ -20,15 +21,15 @@ function savedChoice() {
   return sessionChoice;
 }
 
-// Global Privacy Control and Do Not Track count as a "no" until the visitor
-// answers for themselves.
+// Global Privacy Control and Do Not Track turn them off, unless the visitor
+// has chosen for themselves.
 export function browserOptsOut(browser = globalThis.navigator) {
   return browser?.globalPrivacyControl === true || browser?.doNotTrack === "1";
 }
 
-// "granted", "denied", or null when the visitor still has to be asked.
+// "granted" or "denied".
 export function getAdConsent() {
-  return savedChoice() ?? (browserOptsOut() ? "denied" : null);
+  return savedChoice() ?? (browserOptsOut() ? "denied" : "granted");
 }
 
 export function setAdConsent(choice) {

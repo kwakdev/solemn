@@ -54,16 +54,16 @@ test("privacy signals count as opting out", () => {
   assert.equal(browserOptsOut({ doNotTrack: null }), false);
 });
 
-test("consent starts unanswered, ignores bad values and tells listeners", () => {
+test("ad cookies are on until turned off, ignore bad values and tell listeners", () => {
   let calls = 0;
   const unsubscribe = subscribeToAdConsent(() => { calls += 1; });
-  assert.equal(getAdConsent(), null);
+  assert.equal(getAdConsent(), "granted");
   setAdConsent("maybe");
-  assert.equal(getAdConsent(), null);
-  setAdConsent("granted");
   assert.equal(getAdConsent(), "granted");
   setAdConsent("denied");
   assert.equal(getAdConsent(), "denied");
+  setAdConsent("granted");
+  assert.equal(getAdConsent(), "granted");
   assert.equal(calls, 2);
   unsubscribe();
 });

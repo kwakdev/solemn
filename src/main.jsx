@@ -4,7 +4,6 @@ import { BrowserRouter } from "react-router-dom";
 // Vite + React app, so this is the React entry (the /next one is for Next.js only).
 import { Analytics } from "@vercel/analytics/react";
 import App from "./App";
-import CookieBanner from "./components/CookieBanner";
 import CurrencyProvider from "./components/CurrencyProvider";
 import EarlyAccessGate from "./components/EarlyAccessGate";
 import MetaPixel from "./components/MetaPixel";
@@ -23,7 +22,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           <App />
         </CurrencyProvider>
       </EarlyAccessGate>
-      <CookieBanner />
       <Analytics />
     </BrowserRouter>
   </React.StrictMode>,

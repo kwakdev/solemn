@@ -64,7 +64,7 @@ function ProductPageDetails({
       : loading ? "Solemn Memory" : "Product not found | Solemn Memory";
   }, [productName, loading]);
 
-  // Report the view once, when the product has loaded and cookies are accepted.
+  // Report the view once, when the product has loaded and ad cookies are on.
   const adConsent = useAdConsent();
   const viewReported = useRef(false);
   useEffect(() => {

@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { stopPixel, trackPixel } from "../lib/meta-pixel";
 import { useAdConsent } from "../lib/use-ad-consent";
 
-// Reports page views to Meta once the visitor has accepted cookies.
+// Reports page views to Meta unless the visitor turned ad cookies off.
 export default function MetaPixel() {
   const { pathname } = useLocation();
   const consent = useAdConsent();
