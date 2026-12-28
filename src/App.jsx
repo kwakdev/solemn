@@ -303,7 +303,7 @@ export default function App() {
 
         <Route
           path="/shop-all"
-          element={<ShopPage loading={catalogLoading} title="Shop All" products={catalogProducts} />}
+          element={<ShopPage loading={catalogLoading} title="Shop All" twoColumns products={catalogProducts} />}
         />
 
         <Route path="/policies" element={<PoliciesPage />} />
