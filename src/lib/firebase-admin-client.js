@@ -5,9 +5,8 @@ import { app, database } from "./firebase.js";
 import { useFirebaseEmulators } from "./firebase-config.js";
 import { databaseRowToProduct, productToDatabaseRow } from "./product-model.js";
 import { normalizeAnnouncement } from "./announcement.js";
-import { MAX_ORDERED_PRODUCTS } from "./product-order.js";
 
-export { loadFirebaseAnnouncement, loadFirebaseEarlyAccess, loadFirebaseProductOrder, loadFirebaseProducts } from "./firebase.js";
+export { loadFirebaseAnnouncement, loadFirebaseEarlyAccess, loadFirebaseProducts } from "./firebase.js";
 export { validateProductPricing } from "./product-model.js";
 
 export const auth = app ? getAuth(app) : null;
@@ -90,14 +89,6 @@ export async function saveFirebaseAnnouncement(announcement) {
   const { enabled, messages } = normalizeAnnouncement(announcement);
   await setDoc(doc(database, "siteSettings", "announcement"), { enabled, messages, updated_at: serverTimestamp() });
   return { enabled, messages };
-}
-
-export async function saveFirebaseProductOrder(ids) {
-  requireFirebase();
-  await setDoc(doc(database, "siteSettings", "productOrder"), {
-    ids: ids.slice(0, MAX_ORDERED_PRODUCTS),
-    updated_at: serverTimestamp(),
-  });
 }
 
 export async function saveFirebaseEarlyAccess(enabled) {

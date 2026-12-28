@@ -119,18 +119,3 @@ test("anyone can read the early-access switch, only admins can flip it", { skip:
   await assertFails(setDoc(target(admin), setting({ enabled: "no" })));
   await assertFails(setDoc(target(admin), setting({ code: "1234" })));
 });
-
-test("anyone can read the product order, only admins can change it", { skip: !enabled }, async () => {
-  const order = (extra = {}) => ({ ids: ["b", "a"], updated_at: serverTimestamp(), ...extra });
-  const admin = environment.authenticatedContext("order-admin", { admin: true }).firestore();
-  const target = (database) => doc(database, "siteSettings", "productOrder");
-  await assertSucceeds(getDoc(target(environment.unauthenticatedContext().firestore())));
-  await assertSucceeds(setDoc(target(admin), order()));
-  await assertSucceeds(setDoc(target(admin), order({ ids: ["a", "b"] })));
-  for (const context of [environment.unauthenticatedContext(), environment.authenticatedContext("customer")]) {
-    await assertFails(setDoc(target(context.firestore()), order()));
-  }
-  await assertFails(setDoc(target(admin), order({ ids: "a" })));
-  await assertFails(setDoc(target(admin), order({ ids: Array.from({ length: 1001 }, (_, index) => String(index)) })));
-  await assertFails(setDoc(target(admin), order({ note: "x" })));
-});

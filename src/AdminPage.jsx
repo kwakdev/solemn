@@ -10,16 +10,13 @@ import EarlyAccessSwitch from "./components/EarlyAccessSwitch";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut as signOutFirebase } from "firebase/auth";
 import {
   deleteFirebaseProduct,
-  loadFirebaseProductOrder,
   loadFirebaseProducts,
   saveFirebaseProduct,
-  saveFirebaseProductOrder,
   auth,
   uploadFirebaseProductImage,
   verifyAdmin,
   validateProductPricing,
 } from "./lib/firebase-admin-client";
-import { moveProduct, orderAfterSave, sortProducts } from "./lib/product-order";
 
 const emptyProduct = {
   id: "",
@@ -117,8 +114,6 @@ function AdminDashboard({ user, onSignOut }) {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isReordering, setIsReordering] = useState(false);
-  const [orderStatus, setOrderStatus] = useState("");
 
   const loadProducts = useCallback(
     async () => {
@@ -249,52 +244,9 @@ function AdminDashboard({ user, onSignOut }) {
     }
   }
 
-  // Saving a product must not change where it sits in the shop. The product
-  // itself is already saved, so a failure here is reported, not thrown.
-  async function keepPlace(productId) {
-    try {
-      const nextOrder = orderAfterSave(
-        await loadFirebaseProductOrder(),
-        products.map((product) => product.id),
-        productId,
-      );
-      if (nextOrder) await saveFirebaseProductOrder(nextOrder);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  async function reorderProduct(product, offset) {
-    if (isSaving || isUploading || isDeleting || isReordering) {
-      return;
-    }
-
-    const previous = products;
-    const ids = moveProduct(products.map((entry) => entry.id), product.id, offset);
-    setIsReordering(true);
-    setProducts(sortProducts(products, ids));
-    setOrderStatus("Saving order…");
-
-    try {
-      await saveFirebaseProductOrder(ids);
-      setOrderStatus(`${product.name} is now number ${ids.indexOf(product.id) + 1} in the shop.`);
-      window.dispatchEvent(new Event("solemn-products-updated"));
-    } catch (error) {
-      setProducts(previous);
-      setOrderStatus(
-        error?.code === "permission-denied"
-          ? "Firebase refused to save the order. The latest security rules may not be deployed yet."
-          : "Couldn't save the order. Try again.",
-      );
-    } finally {
-      setIsReordering(false);
-    }
-  }
-
   async function saveProduct(event) {
     event.preventDefault();
-    if (isSaving || isUploading || isDeleting || isReordering) {
+    if (isSaving || isUploading || isDeleting) {
       return;
     }
 
@@ -328,7 +280,6 @@ function AdminDashboard({ user, onSignOut }) {
       };
 
       const savedProduct = await saveFirebaseProduct(payload);
-      const placeKept = await keepPlace(savedProduct.id);
       await loadProducts();
       const savedDraft = productToDraft(savedProduct);
       setDraft(savedDraft);
@@ -340,11 +291,7 @@ function AdminDashboard({ user, onSignOut }) {
           : (savedDraft.salePriceCents / 100).toFixed(2),
       );
       setSaleEnabled(savedDraft.salePriceCents != null);
-      setStatus(
-        placeKept
-          ? "Product saved and storefront updated."
-          : "Product saved, but it moved to the top of the shop because Firebase refused to save the product order. The latest security rules may not be deployed yet.",
-      );
+      setStatus("Product saved and storefront updated.");
       window.dispatchEvent(new Event("solemn-products-updated"));
     } catch (error) {
       setStatus(
@@ -736,83 +683,61 @@ function AdminDashboard({ user, onSignOut }) {
             <div>
               <h2 className="text-2xl">Catalog</h2>
               <p className="mt-1 text-sm opacity-80">
-                {products.length} product{products.length === 1 ? "" : "s"}, in the order the shop shows them
-              </p>
-              <p role="status" className="mt-1 text-sm">
-                {orderStatus}
+                {products.length} product{products.length === 1 ? "" : "s"}
               </p>
             </div>
           </div>
 
           <div className="mt-5 max-h-[70vh] space-y-3 overflow-y-auto pr-1">
-            {products.map((product, index) => {
+            {products.map((product) => {
               const lowStock = product.stock > 0 && product.stock <= 3;
 
               return (
-                <div key={product.id}>
-                  <button
-                    type="button"
-                    onClick={() => editProduct(product)}
-                    disabled={isSaving || isUploading || isDeleting || isReordering}
-                    className={`grid w-full grid-cols-[72px_1fr] gap-4 border p-3 text-left transition ${
-                      draft.id === product.id
-                        ? "border-[#0F4C81] bg-[#0F4C81]/5"
-                        : "border-[#0F4C81]/20 hover:border-[#0F4C81]/60"
-                    }`}
-                  >
-                    <div className="aspect-square overflow-hidden bg-neutral-50">
-                      {product.image && (
-                        <img
-                          src={product.image}
-                          alt=""
-                          className="h-full w-full object-contain"
-                        />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate">{product.name}</p>
-                      <p className="mt-1 flex flex-wrap gap-2 text-sm">
-                        {product.salePriceCents != null && (
-                          <del className="opacity-80">{product.regularPrice}</del>
-                        )}
-                        <span>{product.price}</span>
-                        {product.salePriceCents != null && <span>On sale</span>}
-                      </p>
-                      <p className="mt-1 text-xs opacity-80">
-                        {placementLabels[product.placement]} · {product.stock} in
-                        stock
-                      </p>
-                      {lowStock && (
-                        <p className="mt-2 text-xs uppercase tracking-[0.15em]">
-                          Only {product.stock} left
-                        </p>
-                      )}
-                      {product.soldOut && (
-                        <p className="mt-2 text-xs uppercase tracking-[0.15em]">
-                          Sold out
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                  <div className="flex border border-t-0 border-[#0F4C81]/20 text-sm">
-                    {[
-                      { label: "To top", offset: -index, atEnd: index === 0 },
-                      { label: "Up", offset: -1, atEnd: index === 0 },
-                      { label: "Down", offset: 1, atEnd: index === products.length - 1 },
-                    ].map(({ label, offset, atEnd }) => (
-                      <button
-                        key={label}
-                        type="button"
-                        aria-label={`Move ${product.name} ${label.toLowerCase()}`}
-                        onClick={() => reorderProduct(product, offset)}
-                        disabled={atEnd || isSaving || isUploading || isDeleting || isReordering}
-                        className="flex-1 px-3 py-2 transition hover:bg-[#0F4C81]/5 disabled:cursor-default disabled:opacity-40"
-                      >
-                        {label}
-                      </button>
-                    ))}
+                <button
+                  key={product.id}
+                  type="button"
+                  onClick={() => editProduct(product)}
+                  disabled={isSaving || isUploading || isDeleting}
+                  className={`grid w-full grid-cols-[72px_1fr] gap-4 border p-3 text-left transition ${
+                    draft.id === product.id
+                      ? "border-[#0F4C81] bg-[#0F4C81]/5"
+                      : "border-[#0F4C81]/20 hover:border-[#0F4C81]/60"
+                  }`}
+                >
+                  <div className="aspect-square overflow-hidden bg-neutral-50">
+                    {product.image && (
+                      <img
+                        src={product.image}
+                        alt=""
+                        className="h-full w-full object-contain"
+                      />
+                    )}
                   </div>
-                </div>
+                  <div className="min-w-0">
+                    <p className="truncate">{product.name}</p>
+                    <p className="mt-1 flex flex-wrap gap-2 text-sm">
+                      {product.salePriceCents != null && (
+                        <del className="opacity-80">{product.regularPrice}</del>
+                      )}
+                      <span>{product.price}</span>
+                      {product.salePriceCents != null && <span>On sale</span>}
+                    </p>
+                    <p className="mt-1 text-xs opacity-80">
+                      {placementLabels[product.placement]} · {product.stock} in
+                      stock
+                    </p>
+                    {lowStock && (
+                      <p className="mt-2 text-xs uppercase tracking-[0.15em]">
+                        Only {product.stock} left
+                      </p>
+                    )}
+                    {product.soldOut && (
+                      <p className="mt-2 text-xs uppercase tracking-[0.15em]">
+                        Sold out
+                      </p>
+                    )}
+                  </div>
+                </button>
               );
             })}
           </div>

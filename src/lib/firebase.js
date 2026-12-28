@@ -3,7 +3,6 @@ import { collection, connectFirestoreEmulator, doc, getDocFromServer, getDocsFro
 import { normalizeAnnouncement } from "./announcement.js";
 import { normalizeEarlyAccess } from "./early-access.js";
 import { databaseRowToProduct } from "./product-model.js";
-import { normalizeProductOrder, sortProducts } from "./product-order.js";
 import { firebaseConfig, isFirebaseConfigured, useFirebaseEmulators } from "./firebase-config.js";
 
 // Storefront side of Firebase: the app and Firestore reads. Admin-only
@@ -25,20 +24,9 @@ export async function loadFirebaseProducts() {
   // Sort locally so older imported documents without updated_at still appear.
   // Checkout also uses this loader: never accept an offline cached catalog as
   // confirmation of the current variant mapping, availability or price.
-  // The order is only presentation, so failing to read it must not take the
-  // catalog or checkout down.
-  const [snapshot, order] = await Promise.all([
-    getDocsFromServer(collection(database, "products")),
-    loadFirebaseProductOrder().catch(() => []),
-  ]);
-  return sortProducts(snapshot.docs.map((entry) => databaseRowToProduct({ ...entry.data(), id: entry.id })), order);
-}
-
-// Product ids in the order the admin set. A missing document means no order.
-export async function loadFirebaseProductOrder() {
-  if (!database) return [];
-  const snapshot = await getDocFromServer(doc(database, "siteSettings", "productOrder"));
-  return normalizeProductOrder(snapshot.exists() ? snapshot.data() : undefined);
+  const snapshot = await getDocsFromServer(collection(database, "products"));
+  return snapshot.docs.map((entry) => databaseRowToProduct({ ...entry.data(), id: entry.id }))
+    .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0));
 }
 
 // The announcement bar's settings. A missing document means the defaults.

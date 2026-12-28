@@ -70,13 +70,6 @@ project. Shopify controls final prices, taxes, shipping, availability, and payme
 keep Shopify prices aligned with the catalog. This permalink integration does
 not synchronize orders or decrement Firestore stock; use live Shopify stock below.
 
-## Product order
-
-The Catalog list in `/admin` is in the order the store shows products. **To top**,
-**Up** and **Down** move a product, and editing a product leaves it where it is. New
-products go on top. The order is stored in Firestore at `siteSettings/productOrder`,
-so deploy `firestore.rules` before using it; until then the store sorts by last update.
-
 ## Live Shopify stock
 
 When `VITE_SHOPIFY_STOREFRONT_TOKEN` is set, the storefront asks Shopify's
