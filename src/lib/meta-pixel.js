@@ -3,7 +3,7 @@ import { isShopifyVariantId } from "./checkout.js";
 import { STORE_CURRENCY } from "./money.js";
 
 // Public by design: every visitor's browser sends it to Meta.
-export const META_PIXEL_ID = "682201857787689";
+export const META_PIXEL_ID = "1600165703959672";
 
 // Its domain must stay in the Content-Security-Policy in vercel.json.
 const SCRIPT_URL = "https://connect.facebook.net/en_US/fbevents.js";
@@ -61,6 +61,8 @@ function loadPixel() {
   fbq.queue = [];
   // The site reports its own page views, so /admin is never included.
   fbq.disablePushState = true;
+  // Without this, Meta's script drops every page view after the first one.
+  fbq.allowDuplicatePageViews = true;
   window.fbq = fbq;
   window._fbq ??= fbq;
 
