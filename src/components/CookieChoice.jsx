@@ -1,7 +1,7 @@
 import { setAdConsent } from "../lib/ad-consent";
 import { useAdConsent } from "../lib/use-ad-consent";
 
-// Lets visitors change their cookie answer at any time, on /policies#cookies.
+// Lets visitors turn advertising cookies off or on at any time, on /policies#cookies.
 export default function CookieChoice() {
   const consent = useAdConsent();
   const allowed = consent === "granted";

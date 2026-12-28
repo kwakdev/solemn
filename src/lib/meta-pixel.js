@@ -76,7 +76,7 @@ function loadPixel() {
   document.head.append(script);
 }
 
-// Sends an event if the visitor accepted cookies, and says whether it did.
+// Sends an event if the visitor allows ad cookies, and says whether it did.
 // Development builds never report to the real pixel.
 export function trackPixel(event, data) {
   if (!import.meta.env.PROD || getAdConsent() !== "granted") return false;
@@ -86,7 +86,7 @@ export function trackPixel(event, data) {
   return true;
 }
 
-// Run when the visitor withdraws consent: stops the pixel and removes the
+// Run when the visitor turns ad cookies off: stops the pixel and removes the
 // cookies it set, which can sit on any parent of this hostname.
 export function stopPixel() {
   window.fbq?.("consent", "revoke");

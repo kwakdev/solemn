@@ -97,7 +97,8 @@ available. Shopify still enforces final availability at checkout.
 
 `src/lib/meta-pixel.js` holds the pixel ID and sends `PageView`, `ViewContent`,
 `AddToCart` and `InitiateCheckout` to Meta, only in production builds and only
-after the visitor accepts the cookie banner. Products are identified by Shopify
+while advertising cookies are on: they are by default, and visitors can turn
+them off at `/policies#cookies` or with Do Not Track / Global Privacy Control. Products are identified by Shopify
 variant ID. Purchases happen on Shopify, so track those with Shopify's
 Facebook & Instagram app connected to the same pixel.
 

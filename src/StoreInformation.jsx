@@ -225,14 +225,14 @@ export function PoliciesPage() {
             and the data is kept in aggregate only.
           </p>
           <p>
-            <span className="italic">Advertising.</span> If
-            you accept advertising cookies, we use the Meta Pixel to measure our Facebook and
+            <span className="italic">Advertising.</span>{" "}
+            We use the Meta Pixel to measure our Facebook and
             Instagram ads and show ads to people who may like our items. It tells Meta which
             pages and products you view, what you add to your cart and when you start checkout,
             along with your IP address, browser information and a cookie ID. Meta can link this
             to your Facebook or Instagram account and uses it under its own{" "}
             <ExternalLink href="https://www.facebook.com/privacy/policy/">privacy policy</ExternalLink>.
-            If you decline, the pixel never loads. You can change your mind at any time under{" "}
+            The pixel is on when you visit. You can turn it off at any time under{" "}
             <a href="#cookies" className="underline underline-offset-4">cookies</a>.
           </p>
           <p>
@@ -263,8 +263,8 @@ export function PoliciesPage() {
 
           <PolicySubheading>What we don&apos;t do</PolicySubheading>
           <p>
-            We don&apos;t load the Meta Pixel or set advertising cookies on this site unless you
-            accept them, and we don&apos;t use any other advertising trackers. We don&apos;t send
+            Apart from the Meta Pixel described above, we don&apos;t use advertising trackers on
+            this site. We don&apos;t send
             marketing emails or texts unless you choose to sign up. We do not sell your personal
             information for money, or rent or share your email address or phone number with
             anyone for their own marketing.
@@ -300,8 +300,8 @@ export function PoliciesPage() {
             <ContactLink /> and we will reply within 30 days. Depending on where you live (for
             example the European Union, the United Kingdom or California), you may have extra
             rights, such as getting a copy of your data or objecting to how it is used. Where EU
-            or UK law applies, we rely on the need to fulfil your order, on our legitimate
-            interest in running a secure store, and on your consent for advertising cookies.
+            or UK law applies, we rely on the need to fulfil your order and on our legitimate
+            interest in running a secure store.
           </p>
           <p>
             You can stop marketing emails at any time with the unsubscribe link in any email,
@@ -326,14 +326,15 @@ export function PoliciesPage() {
           <PolicySubheading>Do Not Track</PolicySubheading>
           <p>
             If your browser sends a Do Not Track or Global Privacy Control signal, we treat it as
-            declining advertising cookies, unless you turn them on yourself.
+            turning advertising cookies off, unless you turn them on yourself.
           </p>
         </PolicySection>
 
         <PolicySection id="cookies" title="Cookie policy">
           <p>
-            This site sets advertising cookies only if you accept them. They come from the Meta
-            Pixel and are used to measure our Facebook and Instagram ads:
+            This site sets advertising cookies when you visit, unless you turn them off below. They
+            come from the Meta Pixel and are used to measure our Facebook and Instagram ads and
+            show relevant ones:
           </p>
           <ul className="space-y-1">
             <li>&quot;_fbp&quot; recognizes your browser (kept for up to 90 days)</li>
@@ -354,7 +355,7 @@ export function PoliciesPage() {
             <li>Your country or region choice (&quot;solemn-country&quot;)</li>
             <li>Recent exchange rates for estimated prices (&quot;solemn-rates-cad&quot;)</li>
             <li>Early access and the latest announcement (names starting &quot;solemn-early-access&quot; and &quot;solemn-announcement&quot;)</li>
-            <li>Your answer about cookies (&quot;solemn-ad-consent&quot;)</li>
+            <li>Your choice about advertising cookies (&quot;solemn-ad-consent&quot;)</li>
           </ul>
           <p>
             These stay on your device and you can remove them at any time by clearing this
