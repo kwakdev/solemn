@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import CountryPicker from "./CountryPicker";
 import MarketingSignup from "./MarketingSignup";
 import { useCurrency } from "../lib/currency-context";
@@ -16,6 +17,9 @@ export default function Footer() {
             Prices in {currency} are estimates. Checkout is charged in {STORE_CURRENCY}.
           </p>
         )}
+        <Link to="/policies#cookies" className="mt-5 text-sm text-[#0F4C81] underline underline-offset-4">
+          Cookie choices
+        </Link>
       </div>
     </footer>
   );

@@ -3,8 +3,12 @@ import { NavLink } from "react-router-dom";
 import { buildShopifyCheckoutUrl } from "../lib/checkout";
 import { SHOPIFY_STORE_URL, loadStorefrontProducts } from "../lib/catalog";
 import { useCurrency } from "../lib/currency-context";
+import { initiateCheckoutData, trackPixel } from "../lib/meta-pixel";
 import { formatMoney } from "../lib/money";
 import { CheckoutPolicyNotice } from "../StoreInformation";
+
+// Time for the checkout event to leave before the browser goes to Shopify.
+const PIXEL_SEND_MS = 300;
 
 export default function CartPage({
   cartItems,
@@ -60,6 +64,10 @@ export default function CartPage({
         return;
       }
       setCheckoutStatus("Opening secure checkout…");
+      if (trackPixel("InitiateCheckout", initiateCheckoutData(latest))) {
+        await new Promise((resolve) => setTimeout(resolve, PIXEL_SEND_MS));
+        if (!mounted.current) return;
+      }
       window.location.assign(latest.url);
     } catch {
       if (mounted.current) setCheckoutStatus("We couldn't verify current availability. Please try Checkout again in a moment.");

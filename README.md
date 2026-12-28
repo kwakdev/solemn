@@ -93,6 +93,14 @@ does not return, or when the Shopify request fails.
 Variants that do not track inventory or allow overselling are shown as
 available. Shopify still enforces final availability at checkout.
 
+## Meta Pixel
+
+`src/lib/meta-pixel.js` holds the pixel ID and sends `PageView`, `ViewContent`,
+`AddToCart` and `InitiateCheckout` to Meta, only in production builds and only
+after the visitor accepts the cookie banner. Products are identified by Shopify
+variant ID. Purchases happen on Shopify, so track those with Shopify's
+Facebook & Instagram app connected to the same pixel.
+
 ## Sale pricing
 
 In **Admin**, enter the regular price, check **Put this product on sale**, enter

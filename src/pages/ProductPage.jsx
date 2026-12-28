@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useParams } from "react-router-dom";
 import ProductGallery from "../ProductGallery";
 import { ShippingInformation, instagramHandle } from "../StoreInformation";
 import ProductPrice from "../components/ProductPrice";
 import { isShopifyVariantId } from "../lib/checkout";
+import { addToCartData, trackPixel, viewContentData } from "../lib/meta-pixel";
+import { useAdConsent } from "../lib/use-ad-consent";
 
 export default function ProductPage({
   addToCart,
@@ -61,6 +63,14 @@ function ProductPageDetails({
       ? `${productName} | Solemn Memory`
       : loading ? "Solemn Memory" : "Product not found | Solemn Memory";
   }, [productName, loading]);
+
+  // Report the view once, when the product has loaded and cookies are accepted.
+  const adConsent = useAdConsent();
+  const viewReported = useRef(false);
+  useEffect(() => {
+    if (!product || adConsent !== "granted" || viewReported.current) return;
+    viewReported.current = trackPixel("ViewContent", viewContentData(product));
+  }, [product, adConsent]);
 
   if (!product && loading) {
     return (
@@ -149,6 +159,7 @@ function ProductPageDetails({
       return;
     }
 
+    trackPixel("AddToCart", addToCartData(product, selectedSize, quantity));
     setAddedMessage(
       `${quantity} × ${product.name}, size ${selectedSize}, added to cart.`,
     );
