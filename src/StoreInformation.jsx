@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import CookieChoice from "./components/CookieChoice";
 
 // Store-approved policy copy can be maintained here.
 // These policies are plain-language templates, not legal advice.
-export const POLICIES_LAST_UPDATED = "December 15, 2026";
+export const POLICIES_LAST_UPDATED = "December 28, 2026";
 export const instagramHandle = "solemn__memory";
 export const instagramUrl = `https://www.instagram.com/${instagramHandle}/`;
 
@@ -224,12 +225,25 @@ export function PoliciesPage() {
             and the data is kept in aggregate only.
           </p>
           <p>
+            <span className="italic">Advertising.</span> If
+            you accept advertising cookies, we use the Meta Pixel to measure our Facebook and
+            Instagram ads and show ads to people who may like our items. It tells Meta which
+            pages and products you view, what you add to your cart and when you start checkout,
+            along with your IP address, browser information and a cookie ID. Meta can link this
+            to your Facebook or Instagram account and uses it under its own{" "}
+            <ExternalLink href="https://www.facebook.com/privacy/policy/">privacy policy</ExternalLink>.
+            If you decline, the pixel never loads. You can change your mind at any time under{" "}
+            <a href="#cookies" className="underline underline-offset-4">cookies</a>.
+          </p>
+          <p>
             <span className="italic">Orders.</span> Checkout
             and payment are handled by Shopify. When you place an order, Shopify collects your
             name, email, shipping address and payment details on our behalf to process and ship
             your order. We never see or store your full card details. Shopify&apos;s own{" "}
             <ExternalLink href="https://www.shopify.com/legal/privacy">privacy policy</ExternalLink>{" "}
-            also applies at checkout.
+            also applies at checkout. Depending on your privacy choices at checkout, Shopify may
+            also tell Meta about your purchase for us, including contact details in scrambled
+            (hashed) form, so we can measure our ads.
           </p>
           <p>
             <span className="italic">Marketing emails and texts.</span> If
@@ -249,11 +263,11 @@ export function PoliciesPage() {
 
           <PolicySubheading>What we don&apos;t do</PolicySubheading>
           <p>
-            Apart from the anonymous visit statistics above, we don&apos;t use analytics,
-            advertising cookies, tracking pixels or social media trackers. We don&apos;t send
+            We don&apos;t load the Meta Pixel or set advertising cookies on this site unless you
+            accept them, and we don&apos;t use any other advertising trackers. We don&apos;t send
             marketing emails or texts unless you choose to sign up. We do not sell your personal
-            information, rent or share your email address or phone number with anyone for their
-            own marketing, or share it for advertising.
+            information for money, or rent or share your email address or phone number with
+            anyone for their own marketing.
           </p>
 
           <PolicySubheading>Who we share it with</PolicySubheading>
@@ -261,7 +275,8 @@ export function PoliciesPage() {
             We share personal information only with the services needed to run the store:
             Shopify (checkout, payment, orders, and marketing emails and texts if you sign up),
             Vercel (website hosting), Google Firebase (product catalog) and the shipping carrier
-            that delivers your order. These companies may store or process information outside
+            that delivers your order. We also share the advertising information described above
+            with Meta. These companies may store or process information outside
             your country, including in the United States, where it may be accessible to courts
             and authorities under local law. We may also disclose information if the law
             requires it.
@@ -285,8 +300,8 @@ export function PoliciesPage() {
             <ContactLink /> and we will reply within 30 days. Depending on where you live (for
             example the European Union, the United Kingdom or California), you may have extra
             rights, such as getting a copy of your data or objecting to how it is used. Where EU
-            or UK law applies, we rely on the need to fulfil your order and on our legitimate
-            interest in running a secure store.
+            or UK law applies, we rely on the need to fulfil your order, on our legitimate
+            interest in running a secure store, and on your consent for advertising cookies.
           </p>
           <p>
             You can stop marketing emails at any time with the unsubscribe link in any email,
@@ -310,21 +325,36 @@ export function PoliciesPage() {
 
           <PolicySubheading>Do Not Track</PolicySubheading>
           <p>
-            Because we don&apos;t track you across other websites, Do Not Track and Global
-            Privacy Control signals don&apos;t change how this site works.
+            If your browser sends a Do Not Track or Global Privacy Control signal, we treat it as
+            declining advertising cookies, unless you turn them on yourself.
           </p>
         </PolicySection>
 
         <PolicySection id="cookies" title="Cookie policy">
           <p>
-            This site doesn&apos;t set advertising or analytics cookies, so there is nothing to
-            opt out of. Our visit statistics (Vercel Web Analytics) are cookieless and store
-            nothing on your device. It uses your browser&apos;s local storage only for features you ask for:
+            This site sets advertising cookies only if you accept them. They come from the Meta
+            Pixel and are used to measure our Facebook and Instagram ads:
+          </p>
+          <ul className="space-y-1">
+            <li>&quot;_fbp&quot; recognizes your browser (kept for up to 90 days)</li>
+            <li>&quot;_fbc&quot; remembers that you arrived from a Meta ad (kept for up to 90 days)</li>
+          </ul>
+          <p>
+            Meta may also read or set its own cookies on facebook.com. Turning advertising cookies
+            off here stops the pixel and removes the two cookies above.
+          </p>
+          <CookieChoice />
+          <p>
+            Our visit statistics (Vercel Web Analytics) are cookieless and store nothing on your
+            device. The site also uses your browser&apos;s local storage to work and to remember
+            your choices:
           </p>
           <ul className="space-y-1">
             <li>Your cart (stored as &quot;solemn-cart&quot;)</li>
             <li>Your country or region choice (&quot;solemn-country&quot;)</li>
-            <li>Recent exchange rates for estimated prices (&quot;solemn-rates&quot;)</li>
+            <li>Recent exchange rates for estimated prices (&quot;solemn-rates-cad&quot;)</li>
+            <li>Early access and the latest announcement (names starting &quot;solemn-early-access&quot; and &quot;solemn-announcement&quot;)</li>
+            <li>Your answer about cookies (&quot;solemn-ad-consent&quot;)</li>
           </ul>
           <p>
             These stay on your device and you can remove them at any time by clearing this
